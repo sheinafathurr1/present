@@ -56,7 +56,7 @@ class PublicBoardTest extends TestCase
         ]));
     }
 
-    public function test_guest_sees_school_profile_and_who_is_present(): void
+    public function test_guest_sees_school_profile_and_the_attendance_list(): void
     {
         $this->staff();
 
@@ -68,30 +68,35 @@ class PublicBoardTest extends TestCase
             ->assertSee('SD Negeri Contoh 01')
             ->assertSee('Ramah anak dan berprestasi')
             ->assertSee('NPSN 20100001')
-            ->assertSee('Kepala sekolah: Drs. Bambang Supriyadi')
+            ->assertSee('Kepala Sekolah: <strong>Drs. Bambang Supriyadi</strong>', false)
             ->assertSee('Rabu, 11 November 2026')
             ->assertSee('Jl. Pendidikan No. 1')
             ->assertSee('href="tel:0215550101"', false)
-            ->assertSee('<strong>3</strong> dari 6 orang sudah hadir', false)
+            ->assertSee('Daftar Hadir Guru dan Tenaga Kependidikan')
+            ->assertSee('<strong>Selamat pagi!</strong> Hari ini <span class="hitung hitung--hadir">3 dari 6</span> guru &amp; staf sudah hadir, '
+                .'<span class="hitung hitung--terlambat">1</span> di antaranya terlambat. 2 izin dan 1 belum datang.', false)
+            // Satu daftar lengkap: guru lalu tenaga kependidikan, masing-masing urut nama.
             ->assertSeeInOrder([
-                'Sudah hadir', 'Ani Hadir', 'Guru Kelas 1', 'Datang 06:45',
-                'Budi Telat', 'Hadir', 'Datang 07:35',
-                'Fajar Pulang', 'Sudah pulang', '06:40–08:55',
-                'Belum hadir', 'Dodi Belum', 'Penjaga Sekolah',
-                'Izin / tidak masuk', 'Citra Sakit', 'Sakit', 'Gita Dinas', 'Dinas luar', 's.d. 13 Nov',
+                'A. Guru', '4 orang',
+                '1.', 'Ani Hadir', 'Guru Kelas 1', '06.45', '–', 'Hadir',
+                '2.', 'Budi Telat', '07.35', 'Terlambat', '35 menit',
+                '3.', 'Fajar Pulang', '06.40', '08.55', 'Hadir',
+                '4.', 'Gita Dinas', 'Dinas luar', 's.d. 13 Nov',
+                'B. Tenaga Kependidikan', '2 orang',
+                '1.', 'Citra Sakit', 'Staf Tata Usaha', 'Sakit',
+                '2.', 'Dodi Belum', 'Penjaga Sekolah', 'belum datang',
             ])
+            ->assertDontSee('(lanjutan)')
             ->assertSee('Masuk guru & staf', false);
 
         // Yang bersifat pribadi tidak pernah tampil di halaman publik.
         $response
-            ->assertDontSee('Terlambat')
-            ->assertDontSee('35 menit')
             ->assertDontSee('Demam tinggi')
             ->assertDontSee('Rapat KKG')
             ->assertDontSee('23 m')
             ->assertDontSee('Eko Nonaktif')
             ->assertDontSee('Opik Operator')
-            ->assertDontSee('Tanpa keterangan');
+            ->assertDontSee('Tidak hadir');
     }
 
     public function test_absent_without_notice_after_marking(): void
@@ -100,10 +105,27 @@ class PublicBoardTest extends TestCase
         Attendance::factory()->for($alpa)->create(['status' => AttendanceStatus::Alpa, 'check_in_at' => null, 'source' => Attendance::SOURCE_SYSTEM]);
         User::factory()->create(['name' => 'Iwan Belum']);
 
+        $this->travelTo(now()->setTime(16, 30));
         $this->get('/kehadiran')->assertOk()
-            ->assertSeeInOrder(['Belum hadir', 'Iwan Belum', 'Tidak hadir tanpa keterangan', 'Hana Alpa', 'Tanpa keterangan'])
-            ->assertSee('Belum ada yang hadir.')
-            ->assertDontSee('Alpa</span>', false);
+            ->assertSee('<strong>Selamat sore!</strong> Hari ini <span class="hitung hitung--hadir">0 dari 2</span> guru &amp; staf sudah hadir. '
+                .'1 belum datang dan 1 tidak hadir tanpa keterangan.', false)
+            ->assertSeeInOrder(['Hana Alpa', 'Tidak hadir', 'tanpa keterangan', 'Iwan Belum', 'belum datang']);
+    }
+
+    public function test_names_sorted_without_titles_and_long_lists_split_in_two(): void
+    {
+        foreach (['Drs. Ahmad Zaini', 'Bayu Saputra', 'Hj. Citra Lestari'] as $name) {
+            User::factory()->create(['name' => $name]);
+        }
+        foreach (range(1, 9) as $n) {
+            User::factory()->create(['name' => 'Guru Tambahan '.$n]);
+        }
+
+        // 12 guru + judul bagian = 13 baris: dua halaman, halaman kedua diberi judul lanjutan.
+        $this->get('/kehadiran')->assertOk()
+            ->assertSee('buku--dua', false)
+            ->assertSeeInOrder(['A. Guru', '12 orang', '1.', 'Drs. Ahmad Zaini', '2.', 'Bayu Saputra', '3.', 'Hj. Citra Lestari',
+                'A. Guru (lanjutan)', '7.', 'Guru Tambahan 4']);
     }
 
     public function test_times_can_be_hidden_and_page_turned_off(): void
@@ -113,9 +135,11 @@ class PublicBoardTest extends TestCase
 
         $this->get('/kehadiran')->assertOk()
             ->assertSee('Ani Hadir')
-            ->assertSee('Sudah pulang')
-            ->assertDontSee('06:45')
-            ->assertDontSee('Datang');
+            ->assertSee('Terlambat')
+            ->assertDontSee('06.45')
+            ->assertDontSee('08.55')
+            ->assertDontSee('Datang')
+            ->assertDontSee('>Pulang</th>', false);
 
         $this->get('/login')->assertSee('Lihat daftar hadir guru & staf hari ini', false);
 
@@ -135,6 +159,7 @@ class PublicBoardTest extends TestCase
             ->assertSee('Minggu, 15 November 2026')
             ->assertSee('Tidak ada jadwal presensi hari ini')
             ->assertSee('Minggu bukan hari sekolah.')
+            ->assertSee('cap--libur', false)
             ->assertDontSee('Ani Hadir');
 
         $this->travelTo(now()->setDate(2026, 11, 16)->setTime(9, 0));
@@ -144,7 +169,7 @@ class PublicBoardTest extends TestCase
 
     public function test_empty_school_and_signed_in_user(): void
     {
-        $this->get('/kehadiran')->assertOk()->assertSee('Belum ada data guru & staf', false);
+        $this->get('/kehadiran')->assertOk()->assertSee('Daftar hadir tampil setelah admin sekolah menambahkan akun guru & staf.', false);
 
         $guru = User::factory()->create(['name' => 'Ani Hadir']);
         $this->actingAs($guru)->get('/kehadiran')->assertOk()

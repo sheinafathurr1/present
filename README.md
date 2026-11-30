@@ -58,8 +58,9 @@ kehadirannya bisa dimatikan pilihannya.
 - Ganti kata sandi sendiri.
 
 **Halaman publik (tanpa login)**
-- **Daftar hadir hari ini** di alamat `/kehadiran`: logo & profil sekolah, tanggal dan jam,
-  lalu siapa yang **sudah hadir**, **belum hadir**, dan **izin/sakit/cuti/dinas luar**.
+- **Daftar hadir hari ini** di alamat `/kehadiran`, bergaya lembar daftar hadir sekolah: kop surat
+  dengan logo & profil sekolah, tanggal dan jam, lalu semua guru & staf dengan keterangan berupa cap
+  stempel (**hadir**, **terlambat** sekian menit, **belum datang**, **izin/sakit/cuti/dinas luar**).
   Cocok dipasang di TV ruang guru atau lobi: isinya diperbarui otomatis tiap menit tanpa
   memuat ulang halaman. Bisa dimatikan, dan jam datang/pulang bisa disembunyikan.
 
@@ -245,19 +246,22 @@ Guru/staf bisa mengunduh riwayatnya sendiri dari **Riwayat Saya → Unduh riwaya
 Alamat **`/kehadiran`** (mis. `https://presensi.sdncontoh01.sch.id/kehadiran`) bisa dibuka siapa
 saja tanpa login. Tautannya juga ada di halaman login dan di dashboard pimpinan.
 
-- Isinya: logo, nama, slogan, NPSN, dan kepala sekolah; tanggal & jam hari ini; jumlah dan daftar
-  guru/staf yang **sudah hadir** (jam datang, atau *Sudah pulang* dengan jam pulang), **belum hadir**,
-  **izin / tidak masuk** (izin, sakit, cuti, dinas luar, beserta tanggal selesainya), dan, setelah
-  penandaan alpa sore hari, yang **tidak hadir tanpa keterangan**. Kontak sekolah ada di bagian bawah.
-- Pada hari libur atau hari bukan sekolah, halaman hanya menampilkan keterangan liburnya.
-- **Privasi:** yang tampil hanya nama, jabatan, dan status hari ini. Alasan izin, lampiran, lokasi
-  GPS, dan keterangan *terlambat* tidak pernah ditampilkan (yang terlambat tetap tertulis *Hadir*).
-  Halaman ditandai agar tidak masuk mesin pencari.
+- Tampilannya seperti **lembar daftar hadir**: kop surat sekolah (logo, nama, slogan, alamat, telepon,
+  email, NPSN), tanggal & jam, sapaan sesuai waktu (*Selamat pagi!*) dengan ringkasan satu kalimat, lalu
+  daftar lengkap **Guru** dan **Tenaga Kependidikan** yang diurutkan menurut nama (gelar di depan nama
+  diabaikan). Tiap baris berisi jam datang, jam pulang, dan keterangan berupa cap stempel: *Hadir*,
+  *Terlambat* beserta menitnya, *Izin*, *Sakit*, *Cuti*, *Dinas luar* (dengan tanggal selesainya),
+  *belum datang*, atau, setelah penandaan alpa sore hari, *Tidak hadir tanpa keterangan*.
+- Pada hari libur atau hari bukan sekolah, halaman menampilkan cap **LIBUR** dan keterangannya.
+- **Privasi:** yang tampil hanya nama, jabatan, keterangan hari ini, dan jam datang/pulang. Alasan izin,
+  lampiran, dan lokasi GPS tidak pernah ditampilkan. Halaman ditandai agar tidak masuk mesin pencari.
 - Admin bisa **mematikan** halaman ini atau **menyembunyikan jam datang & pulang** di menu
   **Profil Sekolah**.
 - Untuk TV: buka alamatnya di browser TV/mini PC dalam mode layar penuh. Halaman memperbarui
-  isinya tiap menit dan berganti tanggal sendiri tengah malam; di layar lebar, daftar terpanjang
-  dibagi dua kolom agar muat tanpa digulir.
+  isinya tiap menit tanpa dimuat ulang: orang yang baru presensi atau izin barisnya disorot dan
+  capnya "dicapkan". Tanggal berganti sendiri tengah malam. Di layar lebar, daftar panjang dibagi
+  menjadi dua halaman berdampingan agar muat tanpa digulir.
+- Bisa juga **dicetak** (Ctrl+P) menjadi lembar daftar hadir A4.
 
 ### Data uji coba
 
@@ -370,7 +374,7 @@ Struktur penting:
 | `contoh-impor/` | File contoh untuk mencoba impor (dicek oleh `tests/Feature/ImportSampleFilesTest.php`) |
 | `app/Services/AttendanceExporter.php` | Ekspor presensi per orang / semua orang untuk rentang tanggal |
 | `public/js/presence.js` | Pembacaan lokasi GPS & tombol presensi di HP |
-| `public/js/board.js` | Jam & pembaruan otomatis halaman publik |
+| `public/js/board.js`, `public/css/board.css` | Halaman publik: jam, pembaruan otomatis, dan tampilan lembar daftar hadir |
 | `public/js/app.js`, `public/css/app.css` | Skrip & tampilan umum |
 
 ## Sebelum dipakai di sekolah

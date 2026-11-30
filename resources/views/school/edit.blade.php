@@ -98,8 +98,8 @@
 
         <div class="privacy-note">
             <x-icon name="info" :size="18" />
-            <p>Yang tampil hanya nama, jabatan, dan status hari ini (hadir, belum hadir, izin, sakit, cuti, dinas luar).
-                <strong>Alasan izin, lampiran, lokasi GPS, dan keterangan terlambat tidak pernah ditampilkan.</strong>
+            <p>Yang tampil hanya nama, jabatan, dan keterangan hari ini (hadir, terlambat beserta menitnya, belum datang, izin, sakit,
+                cuti, dinas luar), serta jam datang & pulang bila dipilih. <strong>Alasan izin, lampiran, dan lokasi GPS tidak pernah ditampilkan.</strong>
                 Halaman ini tidak ikut dicari mesin pencari.</p>
         </div>
     </section>

@@ -1,83 +1,137 @@
 {{-- Bagian yang diperbarui otomatis tiap menit oleh public/js/board.js. --}}
+@php
+    $greeting = \App\Http\Controllers\PublicBoardController::greeting();
+    $sectionTitles = \App\Http\Controllers\PublicBoardController::SECTIONS;
+@endphp
+
 @if ($dayOff)
-    <section class="card board-off">
-        <x-icon name="calendar-off" :size="32" />
+    <div class="libur">
+        <span class="cap cap--libur cap--besar" style="--miring: -6deg">Libur</span>
         <div>
-            <h2>Tidak ada jadwal presensi hari ini</h2>
+            <h1 class="libur__judul">Tidak ada jadwal presensi hari ini</h1>
             <p>{{ $dayOff }}</p>
+            <p class="libur__sapa">{{ $greeting }}, selamat beristirahat.</p>
         </div>
-    </section>
+    </div>
 @elseif ($board['total'] === 0)
-    <section class="card board-off">
-        <x-icon name="users" :size="32" />
-        <div>
-            <h2>Belum ada data guru & staf</h2>
-            <p>Daftar hadir tampil setelah admin sekolah menambahkan akun guru & staf.</p>
-        </div>
-    </section>
+    <h1 class="judul">Daftar Hadir Guru dan Tenaga Kependidikan</h1>
+    <p class="sapa">Daftar hadir tampil setelah admin sekolah menambahkan akun guru & staf.</p>
 @else
     @php
-        $groups = \App\Http\Controllers\PublicBoardController::GROUPS;
-        $counts = $board['counts'];
-        $empty = ['hadir' => 'Belum ada yang hadir.', 'belum' => 'Semua sudah hadir atau izin.', 'izin' => 'Tidak ada yang izin hari ini.', 'alpa' => 'Tidak ada.'];
-        // Di layar lebar (TV), kelompok terbanyak dibuat dua kolom agar muat tanpa digulir.
-        $widest = max($counts) > 6 ? array_search(max($counts), $counts, true) : null;
-    @endphp
-    <section class="card board-summary" aria-labelledby="ringkasan-hadir">
-        <div class="board-summary__head">
-            <h2 id="ringkasan-hadir">Daftar hadir guru & staf</h2>
-            <p class="board-summary__figure"><strong>{{ $counts['hadir'] }}</strong> dari {{ $board['total'] }} orang sudah hadir</p>
-        </div>
-        <div class="statusbar" aria-hidden="true">
-            @foreach (['hadir' => 'hadir', 'izin' => 'izin', 'alpa' => 'alpa', 'belum' => 'belum'] as $key => $tone)
-                <span class="statusbar__seg statusbar__seg--{{ $tone }} @if ($counts[$key] === 0) is-empty @endif" style="flex-grow: {{ $counts[$key] }}"></span>
-            @endforeach
-        </div>
-        <ul class="board-counts">
-            @foreach ($groups as $key => $title)
-                @continue($key === 'alpa' && $counts['alpa'] === 0)
-                <li class="board-tone--{{ $key }}"><span class="board-dot" aria-hidden="true"></span><strong>{{ $counts[$key] }}</strong> {{ $key === 'alpa' ? 'Tanpa keterangan' : $title }}</li>
-            @endforeach
-        </ul>
-    </section>
+        $c = $board['counts'];
+        $total = $board['total'];
+        $rest = array_values(array_filter([
+            $c['izin'] ? $c['izin'].' izin' : null,
+            $c['belum'] ? $c['belum'].' belum datang' : null,
+            $c['alpa'] ? $c['alpa'].' tidak hadir tanpa keterangan' : null,
+        ]));
+        $restText = match (count($rest)) {
+            0 => null,
+            1 => $rest[0],
+            default => implode(', ', array_slice($rest, 0, -1)).' dan '.end($rest),
+        };
 
-    <div class="board-groups">
-        @foreach ($groups as $key => $title)
-            @continue($key === 'alpa' && $counts['alpa'] === 0)
-            <section class="card board-group board-tone--{{ $key }} @if ($key === $widest) is-wide @endif" aria-labelledby="grup-{{ $key }}">
-                <h2 class="board-group__title" id="grup-{{ $key }}">
-                    <span class="board-dot" aria-hidden="true"></span>{{ $title }}
-                    <span class="board-group__count"><span class="sr-only">jumlah </span>{{ $counts[$key] }}</span>
-                </h2>
-                @if ($counts[$key] === 0)
-                    <p class="board-empty">{{ $empty[$key] }}</p>
-                @else
-                    <ul class="board-list">
-                        @foreach ($board['groups'][$key] as $person)
-                            <li class="board-person">
-                                <span class="avatar avatar--sm" aria-hidden="true">{{ $person['initials'] }}</span>
-                                <span class="board-person__who">
-                                    <strong>{{ $person['name'] }}</strong>
-                                    <span>{{ $person['position'] }}</span>
-                                </span>
-                                <span class="board-person__state">
-                                    <span class="badge badge--{{ $person['tone'] }}">{{ $person['label'] }}</span>
-                                    @if ($showTimes && $person['in'])
-                                        <span class="board-person__time">
-                                            @if ($person['out']) {{ $person['in'] }}–{{ $person['out'] }} @else Datang {{ $person['in'] }} @endif
-                                        </span>
-                                    @endif
-                                    @if ($person['until'])
-                                        <span class="board-person__time">s.d. {{ $person['until']->translatedFormat('j M') }}</span>
-                                    @endif
-                                </span>
-                            </li>
-                        @endforeach
-                    </ul>
-                @endif
-            </section>
+        // Baris buku: judul bagian lalu orang-orangnya, nomor urut per bagian.
+        $lines = [];
+        foreach (array_keys($board['sections']) as $index => $section) {
+            $people = $board['sections'][$section];
+            $lines[] = ['bagian' => chr(65 + $index).'. '.$sectionTitles[$section], 'jumlah' => count($people)];
+            foreach ($people as $number => $person) {
+                $lines[] = ['no' => $number + 1, 'orang' => $person];
+            }
+        }
+        // Daftar panjang dibagi dua halaman berdampingan di layar lebar (TV); di HP tetap bersambung.
+        $pages = [$lines];
+        if (count($lines) > 10) {
+            $cut = (int) ceil(count($lines) / 2);
+            if (isset($lines[$cut - 1]['bagian'])) {
+                $cut--;
+            }
+            $second = array_slice($lines, $cut);
+            if (! isset($second[0]['bagian'])) {
+                // Halaman kedua dimulai di tengah bagian: ulangi judulnya seperti di kertas.
+                for ($i = $cut - 1; $i >= 0 && ! isset($lines[$i]['bagian']); $i--);
+                array_unshift($second, ['bagian' => $lines[$i]['bagian'].' (lanjutan)', 'lanjutan' => true]);
+            }
+            $pages = [array_slice($lines, 0, $cut), $second];
+        }
+        $tilts = [-3, 1.5, -1.2, 2.4, -2.2, 0.8];
+    @endphp
+
+    <h1 class="judul">Daftar Hadir Guru dan Tenaga Kependidikan</h1>
+    @php
+        // Kalimat dirangkai di sini agar tanda baca menempel tanpa spasi (semua angka berupa bilangan bulat).
+        $late = $c['terlambat'] ? ', <span class="hitung hitung--terlambat">'.$c['terlambat'].'</span> di antaranya terlambat' : '';
+        $summary = $c['hadir'] === $total
+            ? 'Semua guru &amp; staf sudah hadir'.$late.'. Terima kasih!'
+            : 'Hari ini <span class="hitung hitung--hadir">'.$c['hadir'].' dari '.$total.'</span> guru &amp; staf sudah hadir'.$late.'.'
+                .($restText ? ' '.e(ucfirst($restText)).'.' : '');
+    @endphp
+    <p class="sapa"><strong>{{ $greeting }}!</strong> {!! $summary !!}</p>
+
+    <div class="buku @if (count($pages) > 1) buku--dua @endif @unless ($showTimes) buku--tanpa-jam @endunless">
+        @foreach ($pages as $pageIndex => $page)
+            <table class="halaman">
+                @if ($pageIndex === 0)<caption class="sr-only">Daftar hadir hari ini</caption>@endif
+                <colgroup>
+                    <col class="kolom-no"><col>
+                    @if ($showTimes)<col class="kolom-jam"><col class="kolom-jam">@endif
+                    <col class="kolom-ket">
+                </colgroup>
+                <thead>
+                <tr>
+                    <th scope="col" class="no">No.</th>
+                    <th scope="col" class="nama">Nama &amp; jabatan</th>
+                    @if ($showTimes)
+                        <th scope="col" class="jam">Datang</th>
+                        <th scope="col" class="jam">Pulang</th>
+                    @endif
+                    <th scope="col" class="ket">Keterangan</th>
+                </tr>
+                </thead>
+                <tbody>
+                @foreach ($page as $line)
+                    @if (isset($line['bagian']))
+                        <tr class="bagian @if (! empty($line['lanjutan'])) bagian--lanjutan @endif">
+                            <th scope="colgroup" colspan="{{ $showTimes ? 5 : 3 }}">
+                                {{ $line['bagian'] }}@isset($line['jumlah'])<span class="bagian__jumlah">{{ $line['jumlah'] }} orang</span>@endisset
+                            </th>
+                        </tr>
+                    @else
+                        @php $person = $line['orang']; @endphp
+                        <tr class="baris baris--{{ $person['status'] }}" data-key="{{ $person['key'] }}" data-status="{{ $person['status'] }}">
+                            <td class="no">{{ $line['no'] }}.</td>
+                            <th scope="row" class="nama">
+                                <span class="nama__orang">{{ $person['name'] }}</span>
+                                <span class="nama__jabatan">{{ $person['position'] }}</span>
+                            </th>
+                            @if ($showTimes)
+                                <td class="jam @unless ($person['in']) jam--kosong @endunless" data-label="Datang">@if ($person['in']){{ $person['in'] }}@else<span class="kosong" aria-label="belum ada">–</span>@endif</td>
+                                <td class="jam @unless ($person['out']) jam--kosong @endunless" data-label="Pulang">@if ($person['out']){{ $person['out'] }}@else<span class="kosong" aria-label="belum ada">–</span>@endif</td>
+                            @endif
+                            <td class="ket">
+                                @if ($person['status'] === 'belum')
+                                    <span class="ket__kosong">belum datang</span>
+                                @else
+                                    <span class="cap cap--{{ $person['status'] }}" style="--miring: {{ $tilts[hexdec(substr($person['key'], 0, 2)) % 6] }}deg">
+                                        {{ $person['status'] === 'alpa' ? 'Tidak hadir' : $person['label'] }}
+                                        @if ($person['late'] !== null)
+                                            <small>{{ $person['late'] }} menit</small>
+                                        @elseif ($person['until'])
+                                            <small>s.d. {{ $person['until']->translatedFormat('j M') }}</small>
+                                        @elseif ($person['status'] === 'alpa')
+                                            <small>tanpa keterangan</small>
+                                        @endif
+                                    </span>
+                                @endif
+                            </td>
+                        </tr>
+                    @endif
+                @endforeach
+                </tbody>
+            </table>
         @endforeach
     </div>
 @endif
 
-<p class="board-updated" data-updated-note>Diperbarui otomatis tiap menit · terakhir {{ now()->format('H:i') }}</p>
+<p class="isi__catatan" data-updated-note>Diperbarui otomatis tiap menit · terakhir pukul {{ now()->format('H.i') }}</p>

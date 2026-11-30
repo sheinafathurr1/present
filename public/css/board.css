@@ -1,0 +1,384 @@
+/*
+ * Halaman publik daftar hadir — "Buku Daftar Hadir".
+ *
+ * Konsep: lembar daftar hadir resmi sekolah. Kop surat di atas, baris bergaris
+ * seperti buku tulis SD (garis biru & garis margin merah muda), dan keterangan
+ * berupa cap stempel tinta. Dipakai di TV ruang guru dan di HP.
+ *
+ * Warna & huruf diatur di bagian token di bawah.
+ */
+
+@font-face {
+    font-family: "Newsreader";
+    src: url("../fonts/newsreader-latin-wght-normal.woff2") format("woff2-variations"),
+         url("../fonts/newsreader-latin-wght-normal.woff2") format("woff2");
+    font-weight: 200 800;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: "Newsreader";
+    src: url("../fonts/newsreader-latin-wght-italic.woff2") format("woff2-variations"),
+         url("../fonts/newsreader-latin-wght-italic.woff2") format("woff2");
+    font-weight: 200 800;
+    font-style: italic;
+    font-display: swap;
+}
+
+/* ---------- Token ---------- */
+
+.papan-html {
+    --serif: "Newsreader", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+    --sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, "Segoe UI", Roboto, sans-serif;
+
+    --meja: #e6dfcf;        /* latar di luar lembar */
+    --kertas: #fbf8f1;
+    --kertas-2: #f3eee2;    /* baris judul kolom */
+    --tinta: #1e2b4a;       /* teks utama: tinta biru-hitam */
+    --tinta-2: #4f5a70;     /* teks pendamping */
+    --tinta-3: #69728a;     /* "belum datang", seperti pensil */
+    --garis: #c6d6ec;       /* garis buku tulis */
+    --margin: #e58a7e;      /* garis margin buku tulis */
+    --merah: #c8352b;       /* merah-putih seragam SD */
+    --stabilo: #fff1b8;     /* sorotan baris yang baru berubah */
+
+    /* Tinta cap stempel per keterangan */
+    --cap-hadir: #23784a;
+    --cap-terlambat: #c0392b;
+    --cap-izin: #2f5da8;
+    --cap-sakit: #7a3e9d;
+    --cap-cuti: #95560f;
+    --cap-dinas_luar: #1c6f7b;
+    --cap-alpa: #3b3b3b;
+
+    --tepi: clamp(1rem, 3vw, 3rem); /* jarak isi dari tepi lembar */
+    background: var(--meja);
+}
+
+/* ---------- Lembar ---------- */
+
+.papan {
+    min-height: 100vh;
+    margin: 0;
+    padding: clamp(0px, 1.6vw, 28px);
+    background: var(--meja);
+    color: var(--tinta);
+    font-family: var(--sans);
+}
+.papan-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+.lembar {
+    max-width: 1800px;
+    margin: 0 auto;
+    overflow: hidden;
+    background: var(--kertas);
+    border-radius: 3px;
+    box-shadow: 0 1px 2px rgb(70 52 20 / 10%), 0 14px 36px rgb(70 52 20 / 14%);
+}
+/* Pita merah-putih di tepi atas lembar. */
+.lembar::before { content: ""; display: block; height: 10px; background: linear-gradient(var(--merah) 0 55%, #fff 55% 100%); }
+
+/* ---------- Kop surat ---------- */
+
+.kop {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 1rem clamp(1rem, 2.5vw, 2.5rem);
+    padding: 1.4rem var(--tepi) 1.15rem;
+    border-bottom: 3px solid var(--tinta);
+}
+.kop p { margin: 0; }
+.kop__logo { display: grid; place-items: center; width: 96px; height: 96px; }
+.kop__logo img { width: 100%; height: 100%; object-fit: contain; }
+.kop__nama {
+    font-family: var(--serif);
+    font-size: clamp(1.45rem, 1rem + 1.9vw, 2.6rem);
+    font-weight: 650;
+    line-height: 1.08;
+    letter-spacing: .01em;
+    text-transform: uppercase;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+}
+.kop__slogan { margin-top: .2rem !important; font-family: var(--serif); font-size: 1.08rem; font-style: italic; color: var(--tinta-2); text-wrap: balance; }
+.kop__alamat, .kop__kontak { font-size: .88rem; color: var(--tinta-2); overflow-wrap: anywhere; }
+.kop__alamat { margin-top: .45rem !important; }
+.kop__kontak span + span::before { content: " · "; }
+.kop__kontak a { color: inherit; text-decoration: none; }
+.kop__kontak a:hover { color: var(--tinta); text-decoration: underline; }
+.kop__waktu { padding-left: clamp(1rem, 2.5vw, 2.5rem); border-left: 1px solid rgb(30 43 74 / 18%); text-align: right; }
+.kop__tanggal { font-size: 1rem; font-weight: 600; white-space: nowrap; }
+.kop__jam {
+    font-family: var(--serif);
+    font-size: clamp(2.4rem, 1.4rem + 3.2vw, 4.4rem);
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: -.01em;
+    font-variant-numeric: tabular-nums lining-nums;
+    white-space: nowrap;
+}
+.kop__jam small { margin-left: .3rem; font-family: var(--sans); font-size: .3em; font-weight: 700; letter-spacing: .06em; color: var(--tinta-2); vertical-align: .35em; }
+
+/* Garis tipis kedua kop surat. */
+.isi { margin-top: 3px; padding: 1.4rem var(--tepi) 1rem; border-top: 1px solid var(--tinta); }
+.isi:focus { outline: none; }
+
+/* ---------- Judul & sapaan ---------- */
+
+.judul {
+    margin: 0;
+    font-family: var(--serif);
+    font-size: clamp(1.05rem, .85rem + .7vw, 1.5rem);
+    font-weight: 700;
+    letter-spacing: .07em;
+    line-height: 1.3;
+    text-align: center;
+    text-transform: uppercase;
+    text-decoration: underline;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: .32em;
+    text-wrap: balance;
+}
+.sapa { max-width: 70ch; margin: .8rem auto 0; font-size: 1.05rem; line-height: 1.55; text-align: center; text-wrap: balance; }
+.sapa strong { font-family: var(--serif); font-size: 1.12em; font-style: italic; font-weight: 600; }
+.hitung { font-weight: 800; font-variant-numeric: tabular-nums; }
+.hitung--hadir { color: var(--cap-hadir); }
+.hitung--terlambat { color: var(--cap-terlambat); }
+
+/* ---------- Buku daftar hadir ---------- */
+
+.buku { display: grid; gap: 0 clamp(1.5rem, 3vw, 3.5rem); margin-top: 1.3rem; }
+.halaman { width: 100%; border-collapse: collapse; table-layout: fixed; }
+
+.halaman thead th {
+    padding: .5rem .65rem;
+    background: var(--kertas-2);
+    border-top: 1.5px solid var(--tinta);
+    border-bottom: 1.5px solid var(--tinta);
+    font-size: .7rem;
+    font-weight: 800;
+    letter-spacing: .09em;
+    text-align: left;
+    text-transform: uppercase;
+    color: var(--tinta-2);
+}
+/* Lebar kolom lewat <col>, agar tetap sejajar walau judul kolom halaman kedua disembunyikan. */
+.kolom-no { width: 3.2rem; }
+.kolom-jam { width: 4.9rem; }
+.kolom-ket { width: 11.5rem; }
+
+.halaman tbody td, .halaman tbody th {
+    padding: .5rem .65rem;
+    border-bottom: 1px solid var(--garis);
+    font-weight: 400;
+    text-align: left;
+    vertical-align: middle;
+}
+.halaman .no { padding-right: .7rem; border-right: 2px solid var(--margin); color: var(--tinta-2); text-align: right; font-variant-numeric: tabular-nums; }
+.nama__orang { display: block; font-size: 1.02rem; font-weight: 650; line-height: 1.3; overflow-wrap: anywhere; }
+.nama__jabatan { display: block; font-size: .82rem; line-height: 1.35; color: var(--tinta-2); overflow-wrap: anywhere; }
+.halaman td.jam { font-size: 1rem; font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.halaman .kosong { color: var(--tinta-3); font-weight: 400; }
+
+.halaman tr.bagian th {
+    padding: 1rem .65rem .35rem;
+    border-bottom: 1.5px solid var(--tinta);
+    font-family: var(--serif);
+    font-size: 1.1rem;
+    font-style: italic;
+    font-weight: 600;
+    text-align: left;
+}
+.halaman thead + tbody tr.bagian:first-child th { padding-top: .6rem; }
+.bagian__jumlah { margin-left: .6rem; font-family: var(--sans); font-size: .74rem; font-style: normal; font-weight: 700; letter-spacing: .04em; color: var(--tinta-2); }
+.bagian--lanjutan th { color: var(--tinta-2); }
+
+.ket__kosong { padding-bottom: 1px; border-bottom: 1.5px dotted currentColor; font-family: var(--serif); font-size: 1rem; font-style: italic; color: var(--tinta-3); }
+
+/* Baris yang statusnya baru berubah disorot seperti stabilo. */
+.baris.is-baru { animation: stabilo 3s ease-out; }
+@keyframes stabilo { from { background: var(--stabilo); } 60% { background: var(--stabilo); } to { background: transparent; } }
+
+/* ---------- Cap stempel ---------- */
+
+.cap {
+    --tinta-cap: var(--tinta);
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-width: 6.6rem;
+    padding: .24rem .6rem .2rem;
+    border: 2px solid currentColor;
+    border-radius: 6px;
+    box-shadow: inset 0 0 0 1.5px var(--kertas), inset 0 0 0 2.5px currentColor;
+    color: var(--tinta-cap);
+    font-size: .8rem;
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: .11em;
+    text-align: center;
+    text-transform: uppercase;
+    white-space: nowrap;
+    transform: rotate(var(--miring, -2deg));
+    filter: url(#tinta);
+    mix-blend-mode: multiply;
+}
+.cap small { margin-top: .12rem; font-size: .74em; font-weight: 700; letter-spacing: .06em; }
+.cap--hadir { --tinta-cap: var(--cap-hadir); }
+.cap--terlambat { --tinta-cap: var(--cap-terlambat); }
+.cap--izin { --tinta-cap: var(--cap-izin); }
+.cap--sakit { --tinta-cap: var(--cap-sakit); }
+.cap--cuti { --tinta-cap: var(--cap-cuti); }
+.cap--dinas_luar { --tinta-cap: var(--cap-dinas_luar); }
+.cap--alpa { --tinta-cap: var(--cap-alpa); }
+.cap--libur { --tinta-cap: var(--cap-terlambat); }
+.cap--besar { min-width: 0; padding: .35rem 1.4rem .3rem; border-width: 4px; border-radius: 12px; box-shadow: inset 0 0 0 3px var(--kertas), inset 0 0 0 5px currentColor; font-size: clamp(2rem, 1.4rem + 2vw, 3.2rem); letter-spacing: .14em; }
+
+/* Cap yang baru berubah "dicapkan". */
+@media (prefers-reduced-motion: no-preference) {
+    .cap.is-baru { animation: dicap .5s cubic-bezier(.2, .9, .3, 1) both; }
+}
+@keyframes dicap {
+    0% { opacity: 0; transform: rotate(var(--miring, -2deg)) scale(1.9); }
+    55% { opacity: 1; transform: rotate(var(--miring, -2deg)) scale(.92); }
+    100% { opacity: 1; transform: rotate(var(--miring, -2deg)) scale(1); }
+}
+
+/* ---------- Hari libur ---------- */
+
+.libur { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 1.5rem 3rem; padding: 2.5rem 0 2rem; }
+.libur p { margin: .35rem 0 0; color: var(--tinta-2); }
+.libur__judul { margin: 0; font-family: var(--serif); font-size: clamp(1.35rem, 1rem + 1.2vw, 2rem); font-weight: 600; line-height: 1.2; color: var(--tinta); }
+.libur__sapa { font-family: var(--serif); font-style: italic; }
+
+.isi__catatan { margin: 1.1rem 0 0; font-size: .82rem; color: var(--tinta-2); text-align: center; }
+
+/* ---------- Kaki lembar ---------- */
+
+.kaki {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem 2rem;
+    padding: 1rem var(--tepi) 1.4rem;
+    border-top: 1px solid var(--garis);
+    font-size: .9rem;
+    color: var(--tinta-2);
+}
+.kaki__info { display: flex; flex-wrap: wrap; gap: .25rem 1.75rem; min-width: 0; }
+.kaki__info p { margin: 0; overflow-wrap: anywhere; }
+.kaki__info strong { color: var(--tinta); font-weight: 650; }
+.kaki a { color: var(--tinta); text-underline-offset: 3px; }
+.kaki__tombol {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .45rem;
+    min-height: 44px;
+    padding: .5rem 1.1rem;
+    border: 1.5px solid var(--tinta);
+    border-radius: 6px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: background-color .15s ease, color .15s ease;
+}
+.kaki .kaki__tombol:hover { background: var(--tinta); color: var(--kertas); }
+.papan a:focus-visible { outline: 3px solid var(--cap-izin); outline-offset: 3px; border-radius: 4px; }
+
+/* ---------- Layar lebar: dua halaman berdampingan ---------- */
+
+@media (min-width: 1100px) {
+    .buku--dua { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+}
+
+/* Layar sempit: dua halaman disambung jadi satu daftar. */
+@media (max-width: 1099px) {
+    .buku--dua .halaman + .halaman thead, .buku--dua .bagian--lanjutan { display: none; }
+}
+
+/* TV: huruf sedikit lebih besar agar terbaca dari jauh. */
+@media (min-width: 1600px) {
+    .papan-html { font-size: 118.75%; }
+}
+@media (min-width: 2400px) {
+    .papan-html { font-size: 150%; }
+    .lembar { max-width: none; }
+}
+
+/* ---------- Tablet & HP ---------- */
+
+@media (max-width: 900px) {
+    .kop { grid-template-columns: auto minmax(0, 1fr); }
+    .kop__waktu {
+        grid-column: 1 / -1;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: .25rem 1rem;
+        padding: .8rem 0 0;
+        border-left: 0;
+        border-top: 1px dashed rgb(30 43 74 / 25%);
+        text-align: left;
+    }
+}
+
+@media (max-width: 720px) {
+    .papan { padding: 0; }
+    .lembar { border-radius: 0; box-shadow: none; }
+    .lembar::before { height: 8px; }
+    .kop { align-items: start; gap: .75rem 1rem; padding-top: 1.1rem; }
+    .kop__logo { width: 64px; height: 64px; }
+    .kop__slogan { font-size: .98rem; }
+    .kop__jam { font-size: 2.4rem; }
+    .isi { padding-top: 1.2rem; }
+    .sapa { font-size: 1rem; text-align: left; }
+    .judul { text-align: left; }
+
+    /* Tabel menjadi baris bertumpuk; garis margin tetap di kiri. */
+    .halaman thead { display: none; }
+    .halaman, .halaman tbody { display: block; }
+    .halaman tr.bagian { display: block; }
+    .halaman tr.bagian--lanjutan { display: none; }
+    .halaman tr.bagian th { display: block; padding-top: 1.1rem; }
+    .halaman tr.baris {
+        display: grid;
+        grid-template-columns: 2.4rem minmax(0, 1fr) auto;
+        grid-template-areas: "no nama ket" "no datang pulang";
+        column-gap: .75rem;
+        border-bottom: 1px solid var(--garis);
+    }
+    .halaman tr.baris > * { padding: .45rem 0; border-bottom: 0; }
+    .halaman tr.baris .no { grid-area: no; padding-right: .55rem; }
+    .halaman tr.baris .nama { grid-area: nama; }
+    .halaman tr.baris:has(td.jam:not(.jam--kosong)) .nama { padding-bottom: .15rem; }
+    .halaman tr.baris .ket { grid-area: ket; align-self: start; padding-top: .55rem; text-align: right; }
+    .halaman tr.baris td.jam { padding-top: 0; font-size: .92rem; }
+    .halaman tr.baris td.jam:nth-of-type(2) { grid-area: datang; }
+    .halaman tr.baris td.jam:nth-of-type(3) { grid-area: pulang; text-align: right; }
+    .halaman tr.baris td.jam--kosong { display: none; }
+    .halaman tr.baris td.jam::before { content: attr(data-label) " "; font-size: .68rem; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--tinta-2); }
+    .buku--tanpa-jam .halaman tr.baris { grid-template-areas: "no nama ket"; }
+    .cap { min-width: 0; font-size: .72rem; }
+
+    .kaki { flex-direction: column; align-items: stretch; }
+    .kaki__tombol { width: 100%; }
+}
+
+/* ---------- Cetak: jadi lembar daftar hadir di kertas A4 ---------- */
+
+@media print {
+    @page { size: A4 portrait; margin: 12mm; }
+    .papan, .papan-html { padding: 0; background: #fff; }
+    /* Grid & overflow mengacaukan pemotongan halaman di Chrome: pakai alur biasa. */
+    .lembar { overflow: visible; background: #fff; box-shadow: none; }
+    .buku { display: block; }
+    .skip-link, .kaki__tombol, .isi__catatan { display: none !important; }
+    .buku--dua { grid-template-columns: minmax(0, 1fr); }
+    .buku--dua .halaman + .halaman thead, .bagian--lanjutan { display: none; }
+    .halaman tr { break-inside: avoid; }
+    .cap { filter: none; }
+}

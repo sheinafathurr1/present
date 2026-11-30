@@ -22,9 +22,9 @@
         if (format && format.formatToParts) {
             var parts = {};
             format.formatToParts(date).forEach(function (part) { parts[part.type] = part.value; });
-            return parts.hour + ':' + parts.minute;
+            return parts.hour + '.' + parts.minute; // format jam Indonesia: 07.45
         }
-        return pad(date.getHours()) + ':' + pad(date.getMinutes());
+        return pad(date.getHours()) + '.' + pad(date.getMinutes());
     }
 
     function tick() {
@@ -51,9 +51,23 @@
                 if (!fresh) throw new Error('isi kosong');
                 // Sudah berganti hari: muat ulang seluruh halaman (tanggal & profil ikut baru).
                 if (fresh.dataset.date !== board.dataset.date) { window.location.reload(); return; }
+                // Ingat status lama tiap baris untuk menandai yang berubah.
+                var before = {};
+                board.querySelectorAll('[data-key]').forEach(function (row) { before[row.dataset.key] = row.dataset.status; });
+
                 // Isinya HTML halaman ini sendiri dari server (nama dll. sudah di-escape oleh Blade);
                 // skrip tidak pernah dijalankan lewat innerHTML.
                 board.innerHTML = fresh.innerHTML;
+
+                // Yang baru presensi/izin: capnya "dicapkan" dan barisnya disorot sebentar.
+                board.querySelectorAll('[data-key]').forEach(function (row) {
+                    var old = before[row.dataset.key];
+                    if (old !== undefined && old !== row.dataset.status) {
+                        row.classList.add('is-baru');
+                        var stamp = row.querySelector('.cap');
+                        if (stamp) stamp.classList.add('is-baru');
+                    }
+                });
                 offset = (Number(fresh.dataset.now) || Date.now()) - Date.now();
                 last = Date.now();
                 tick();

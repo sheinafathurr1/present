@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\AttendanceStatus;
 use App\Services\AttendanceService;
 use App\Support\DailySummary;
 use App\Support\SchoolSettings;
@@ -13,17 +14,16 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 /**
  * Halaman publik (tanpa login): profil sekolah dan daftar hadir guru & staf hari ini.
  *
- * Sengaja hanya menampilkan nama, jabatan, dan status hari ini. Alasan izin,
- * lampiran, lokasi GPS, dan menit keterlambatan tidak pernah ditampilkan di sini.
+ * Sengaja hanya menampilkan nama, jabatan, status hari ini (termasuk terlambat berapa
+ * menit), dan jam datang/pulang. Alasan izin, lampiran, dan lokasi GPS tidak pernah
+ * ditampilkan di sini.
  */
 class PublicBoardController extends Controller
 {
-    /** Kelompok di halaman publik, urut tampil. */
-    public const GROUPS = [
-        'hadir' => 'Sudah hadir',
-        'belum' => 'Belum hadir',
-        'izin' => 'Izin / tidak masuk',
-        'alpa' => 'Tidak hadir tanpa keterangan',
+    /** Bagian daftar hadir, urut tampil (seperti lembar daftar hadir sekolah). */
+    public const SECTIONS = [
+        'guru' => 'Guru',
+        'tendik' => 'Tenaga Kependidikan',
     ];
 
     public function show(SchoolSettings $settings, AttendanceService $service): Response
@@ -55,62 +55,84 @@ class PublicBoardController extends Controller
     }
 
     /**
-     * @return array{groups: array<string, list<array<string, mixed>>>, total: int, counts: array<string, int>}
+     * Daftar hadir hari ini: semua guru & staf yang wajib presensi, per bagian, urut nama.
+     *
+     * @return array{sections: array<string, list<array<string, mixed>>>, total: int, counts: array<string, int>}
      */
     public static function board(CarbonImmutable $today): array
     {
         $summary = DailySummary::for($today);
-        $groups = array_fill_keys(array_keys(self::GROUPS), []);
+        $sections = array_fill_keys(array_keys(self::SECTIONS), []);
+        $counts = ['hadir' => 0, 'terlambat' => 0, 'izin' => 0, 'belum' => 0, 'alpa' => 0];
 
         foreach ($summary['rows'] as $row) {
             $user = $row['user'];
             $attendance = $row['attendance'];
             $status = $attendance?->status;
+            $key = $status?->value ?? 'belum';
 
-            $group = match (true) {
-                $status === null => 'belum',
-                $status->isPresent() => 'hadir',
-                $status->isExcused() => 'izin',
-                default => 'alpa',
+            match (true) {
+                $status === null => $counts['belum']++,
+                $status->isPresent() => $counts['hadir']++,
+                $status->isExcused() => $counts['izin']++,
+                default => $counts['alpa']++,
             };
+            if ($status === AttendanceStatus::Terlambat) {
+                $counts['terlambat']++;
+            }
 
             $until = null;
-            if ($group === 'izin' && $attendance->leaveRequest && $attendance->leaveRequest->end_date > $today->toDateString()) {
+            if ($status?->isExcused() && $attendance->leaveRequest && $attendance->leaveRequest->end_date > $today->toDateString()) {
                 $until = $attendance->leaveRequest->end();
             }
 
-            $groups[$group][] = [
+            $sections[$user->employee_type->value][] = [
+                // Penanda baris untuk animasi saat status berubah (bukan id akun).
+                'key' => substr(hash('sha256', 'papan-hadir|'.$user->id), 0, 10),
                 'name' => $user->name,
                 'position' => $user->position ?: $user->employee_type->label(),
-                'initials' => $user->initials(),
-                // Terlambat tetap ditampilkan sebagai "Hadir" di halaman publik.
-                'tone' => match ($group) {
-                    'hadir' => $attendance->check_out_at ? 'checkout' : 'hadir',
-                    'izin' => $status->tone(),
-                    'alpa' => 'alpa',
-                    default => 'muted',
-                },
-                'label' => match ($group) {
-                    'hadir' => $attendance->check_out_at ? 'Sudah pulang' : 'Hadir',
-                    'izin' => $status->label(),
+                'status' => $key,
+                'label' => match ($key) {
+                    'belum' => 'Belum datang',
                     'alpa' => 'Tanpa keterangan',
-                    default => 'Belum hadir',
+                    default => $status->label(),
                 },
-                'in' => $attendance?->check_in_at?->format('H:i'),
-                'out' => $attendance?->check_out_at?->format('H:i'),
+                'late' => $status === AttendanceStatus::Terlambat ? (int) $attendance->late_minutes : null,
+                'in' => $attendance?->check_in_at?->format('H.i'),
+                'out' => $attendance?->check_out_at?->format('H.i'),
                 'until' => $until,
+                'sort' => self::sortName($user->name),
             ];
         }
 
-        foreach ($groups as &$people) {
-            usort($people, fn (array $a, array $b) => strnatcasecmp($a['name'], $b['name']));
+        foreach ($sections as &$people) {
+            usort($people, fn (array $a, array $b) => strnatcasecmp($a['sort'], $b['sort']));
         }
         unset($people);
 
         return [
-            'groups' => $groups,
+            'sections' => array_filter($sections),
             'total' => $summary['total'],
-            'counts' => array_map('count', $groups),
+            'counts' => $counts,
         ];
+    }
+
+    /** Urutkan menurut nama, bukan gelar di depannya ("Drs. Bambang" masuk huruf B). */
+    private static function sortName(string $name): string
+    {
+        return (string) preg_replace('/^((drs?|dra|dr|h|hj|ir|prof)\.?\s+)+/i', '', trim($name));
+    }
+
+    /** Sapaan sesuai jam. */
+    public static function greeting(?CarbonImmutable $now = null): string
+    {
+        $hour = ($now ?? CarbonImmutable::now())->hour;
+
+        return match (true) {
+            $hour < 11 => 'Selamat pagi',
+            $hour < 15 => 'Selamat siang',
+            $hour < 18 => 'Selamat sore',
+            default => 'Selamat malam',
+        };
     }
 }
