@@ -8,6 +8,9 @@
     var board = document.querySelector('[data-board]');
     if (!board) return;
 
+    // Setelah dimuat ulang (mis. ganti hari tengah malam) mulai lagi dari atas: kop & tanggal baru terlihat.
+    if ('scrollRestoration' in window.history) window.history.scrollRestoration = 'manual';
+
     var clock = document.querySelector('[data-clock]');
     // Jam mengikuti waktu server, walaupun jam/zona waktu perangkat tidak tepat.
     var offset = (Number(board.dataset.now) || Date.now()) - Date.now();
@@ -40,7 +43,7 @@
     function refresh() {
         if (busy || !window.fetch || !window.DOMParser) return;
         busy = true;
-        fetch(window.location.href, { cache: 'no-store', credentials: 'same-origin', headers: { 'X-Requested-With': 'fetch' } })
+        fetch(board.dataset.src || window.location.href, { cache: 'no-store', credentials: 'same-origin', headers: { 'X-Requested-With': 'fetch' } })
             .then(function (response) {
                 if (response.status === 404) { window.location.reload(); }
                 if (!response.ok) throw new Error(String(response.status));
@@ -90,15 +93,17 @@
     /* ---------- Gulir otomatis untuk TV ----------
      *
      * Bila daftar lebih panjang dari layar: diam sebentar di atas (kop & jam terbaca),
-     * turun pelan-pelan, diam di bawah, lalu kembali ke atas. Hanya di layar lebar
-     * (TV/monitor) agar tidak mengganggu yang membuka dari HP. Berhenti sementara bila
-     * ada yang memakai mouse, keyboard, atau layar sentuh.
+     * turun pelan-pelan, diam di bawah, lalu kembali ke atas. Berjalan di semua layar
+     * kecuali HP (layar sentuh kecil), termasuk browser TV yang lebarnya hanya 960 px.
+     * Berhenti sebentar bila ada yang menggulir, mengeklik, menyentuh, atau mengetik.
      *
-     * Bisa dipaksa lewat alamat: /kehadiran?gulir=nyala (mis. TV berdiri/portrait)
-     * atau dimatikan: /kehadiran?gulir=mati.
+     * Bisa dipaksa lewat alamat: ?gulir=nyala (mis. di HP/tablet yang dipajang)
+     * atau dimatikan: ?gulir=mati.
      */
-    var mode = new URLSearchParams(window.location.search).get('gulir');
-    var wide = window.matchMedia('(min-width: 1100px)');
+    var mode = /[?&]gulir=(nyala|mati)\b/.exec(window.location.search);
+    mode = mode ? mode[1] : null;
+    var phone = window.matchMedia('(hover: none) and (pointer: coarse)').matches
+        && Math.min(window.screen.width, window.screen.height) < 600;
     var calm = window.matchMedia('(prefers-reduced-motion: reduce)');
     var note = document.querySelector('[data-scroll-note]');
     var noteText = note && note.querySelector('[data-scroll-text]');
@@ -107,7 +112,7 @@
 
     var PAUSE_TOP = 8000;      // ms diam di atas
     var PAUSE_BOTTOM = 6000;   // ms diam di bawah
-    var IDLE = 30000;          // ms tanpa sentuhan sebelum bergulir lagi
+    var IDLE = 15000;          // ms tanpa sentuhan sebelum bergulir lagi
     var SPEED = 32;            // piksel per detik
     var JUMP_EVERY = 8000;     // bila animasi dikurangi: lompat per layar tiap sekian ms
 
@@ -121,7 +126,7 @@
 
     function enabled() {
         if (mode === 'mati') return false;
-        return mode === 'nyala' || wide.matches;
+        return mode === 'nyala' || !phone;
     }
 
     function room() {
@@ -135,8 +140,14 @@
         if (noteText) noteText.textContent = text;
     }
 
-    ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(function (type) {
-        window.addEventListener(type, function () { lastInput = performance.now(); }, { passive: true });
+    function pausedByUser() { lastInput = performance.now(); }
+    ['wheel', 'touchstart', 'pointerdown'].forEach(function (type) {
+        window.addEventListener(type, pausedByUser, { passive: true });
+    });
+    // F11 (layar penuh), Esc, dan tombol pengubah tidak dianggap memakai halaman.
+    var IGNORED_KEYS = ['F11', 'Escape', 'Esc', 'Shift', 'Control', 'Alt', 'Meta', 'AltGraph', 'CapsLock', 'Fn'];
+    window.addEventListener('keydown', function (event) {
+        if (IGNORED_KEYS.indexOf(event.key) === -1) pausedByUser();
     });
 
     // Garis tipis di tepi bawah layar: sejauh mana daftar sudah digulir (tidak menutupi isi).
@@ -196,5 +207,4 @@
     }
 
     start();
-    if (wide.addEventListener) wide.addEventListener('change', start);
 })();

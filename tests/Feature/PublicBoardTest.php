@@ -128,6 +128,49 @@ class PublicBoardTest extends TestCase
                 'A. Guru (lanjutan)', '7.', 'Guru Tambahan 4']);
     }
 
+    public function test_home_page_shows_the_board_to_visitors(): void
+    {
+        $this->staff();
+
+        $this->get('/')->assertOk()
+            ->assertSee('Daftar Hadir Guru dan Tenaga Kependidikan')
+            ->assertSee('Ani Hadir')
+            ->assertSee('data-src="'.route('board').'"', false);
+
+        // Yang sudah login langsung ke aplikasinya.
+        $guru = User::factory()->create();
+        $this->actingAs($guru)->get('/')->assertRedirect('/presensi');
+        $this->actingAs(User::factory()->pimpinan()->create())->get('/')->assertRedirect('/dashboard');
+        $this->get('/kehadiran')->assertOk()->assertSee('Buka aplikasi');
+
+        // Halaman publik dimatikan: halaman utama kembali ke login.
+        auth()->logout();
+        $this->settings->update(['public_board' => false]);
+        $this->get('/')->assertRedirect('/login');
+    }
+
+    public function test_new_day_starts_empty_and_shows_when_presence_opens(): void
+    {
+        $this->staff(); // presensi & izin tanggal 11 November
+
+        // Lewat tengah malam: tanggal baru, catatan kemarin tidak terbawa.
+        $this->travelTo(now()->setDate(2026, 11, 12)->setTime(0, 5));
+        $this->get('/kehadiran')->assertOk()
+            ->assertSee('data-date="2026-11-12"', false)
+            ->assertSee('Kamis, 12 November 2026')
+            ->assertSee('<strong>Selamat malam!</strong> Presensi hari ini dibuka pukul 05.00.', false)
+            ->assertSeeInOrder(['Ani Hadir', 'belum datang', 'Budi Telat', 'belum datang'])
+            ->assertSee('Gita Dinas') // dinas luar masih berlangsung sampai 13 November
+            ->assertSee('Dinas luar')
+            ->assertDontSee('06.45')
+            ->assertDontSee('Terlambat');
+
+        // Setelah presensi dibuka, kalimat kembali menghitung yang hadir.
+        $this->travelTo(now()->setTime(6, 0));
+        $this->get('/kehadiran')->assertOk()
+            ->assertSee('<span class="hitung hitung--hadir">0 dari 6</span>', false);
+    }
+
     public function test_long_lists_get_compact_rows_and_auto_scroll_controls(): void
     {
         User::factory()->count(20)->create();

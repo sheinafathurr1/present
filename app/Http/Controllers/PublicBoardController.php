@@ -7,6 +7,7 @@ use App\Services\AttendanceService;
 use App\Support\DailySummary;
 use App\Support\SchoolSettings;
 use Carbon\CarbonImmutable;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -25,6 +26,21 @@ class PublicBoardController extends Controller
         'guru' => 'Guru',
         'tendik' => 'Tenaga Kependidikan',
     ];
+
+    /**
+     * Halaman utama (/): pengunjung langsung melihat daftar hadir hari ini. Guru & staf
+     * yang sudah masuk diarahkan ke aplikasinya; bila halaman publik dimatikan, ke login.
+     */
+    public function home(SchoolSettings $settings, AttendanceService $service): Response|RedirectResponse
+    {
+        if ($user = auth()->user()) {
+            return redirect($user->homeRoute());
+        }
+
+        return $settings->publicBoardEnabled()
+            ? $this->show($settings, $service)
+            : redirect()->route('login');
+    }
 
     public function show(SchoolSettings $settings, AttendanceService $service): Response
     {
@@ -129,6 +145,7 @@ class PublicBoardController extends Controller
         $hour = ($now ?? CarbonImmutable::now())->hour;
 
         return match (true) {
+            $hour < 4 => 'Selamat malam',
             $hour < 11 => 'Selamat pagi',
             $hour < 15 => 'Selamat siang',
             $hour < 18 => 'Selamat sore',

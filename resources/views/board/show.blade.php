@@ -60,7 +60,7 @@
     </header>
 
     <main id="daftar-hadir" class="isi" tabindex="-1"
-          data-board data-date="{{ $today->toDateString() }}" data-now="{{ now()->getTimestampMs() }}" data-tz="{{ config('app.timezone') }}" data-refresh="60">
+          data-board data-src="{{ route('board') }}" data-date="{{ $today->toDateString() }}" data-now="{{ now()->getTimestampMs() }}" data-tz="{{ config('app.timezone') }}" data-refresh="60">
         @include('board.content')
     </main>
 

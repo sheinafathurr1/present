@@ -62,10 +62,14 @@
     @php
         // Kalimat dirangkai di sini agar tanda baca menempel tanpa spasi (semua angka berupa bilangan bulat).
         $late = $c['terlambat'] ? ', <span class="hitung hitung--terlambat">'.$c['terlambat'].'</span> di antaranya terlambat' : '';
-        $summary = $c['hadir'] === $total
+        // Lewat tengah malam daftar mulai dari awal; sebelum presensi dibuka cukup diberi tahu jamnya.
+        $opens = $schoolSettings->checkInOpens();
+        $summary = $c['hadir'] === 0 && now()->format('H:i') < $opens
+            ? 'Presensi hari ini dibuka pukul '.e(str_replace(':', '.', $opens)).'.'
+            : ($c['hadir'] === $total
             ? 'Semua guru &amp; staf sudah hadir'.$late.'. Terima kasih!'
             : 'Hari ini <span class="hitung hitung--hadir">'.$c['hadir'].' dari '.$total.'</span> guru &amp; staf sudah hadir'.$late.'.'
-                .($restText ? ' '.e(ucfirst($restText)).'.' : '');
+                .($restText ? ' '.e(ucfirst($restText)).'.' : ''));
     @endphp
     <p class="sapa"><strong>{{ $greeting }}!</strong> {!! $summary !!}</p>
 

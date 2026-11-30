@@ -91,9 +91,11 @@
         <div class="share-link">
             <label for="f-board-url" class="share-link__label">Alamat halaman</label>
             <div class="share-link__row">
-                <input id="f-board-url" class="input input--mono" value="{{ route('board') }}" readonly data-copy-source>
+                <input id="f-board-url" class="input input--mono" value="{{ url('/') }}" readonly data-copy-source>
                 <button type="button" class="btn btn--secondary" data-copy="#f-board-url"><x-icon name="copy" :size="18" /> Salin</button>
             </div>
+            <p class="hint share-link__note">Ini halaman utama aplikasi: siapa pun yang membuka alamat ini tanpa login langsung melihat daftar hadir.
+                Guru & staf yang sudah login diarahkan ke aplikasinya; untuk mereka (dan untuk TV) daftar hadir juga ada di <code>{{ route('board') }}</code>.</p>
             <p class="hint" data-copy-status aria-live="polite"></p>
         </div>
 

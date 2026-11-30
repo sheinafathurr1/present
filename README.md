@@ -243,8 +243,11 @@ Guru/staf bisa mengunduh riwayatnya sendiri dari **Riwayat Saya → Unduh riwaya
 
 ### Halaman publik daftar hadir
 
-Alamat **`/kehadiran`** (mis. `https://presensi.sdncontoh01.sch.id/kehadiran`) bisa dibuka siapa
-saja tanpa login. Tautannya juga ada di halaman login dan di dashboard pimpinan.
+Halaman ini adalah **halaman utama** aplikasi: siapa pun yang membuka alamat aplikasi
+(mis. `https://presensi.sdncontoh01.sch.id/`) tanpa login langsung melihat daftar hadir hari ini.
+Guru & staf yang sudah login diarahkan dari `/` ke aplikasinya; bagi mereka daftar hadir tetap ada di
+**`/kehadiran`** (tautannya juga di halaman login dan dashboard pimpinan). Bila halaman publik
+dimatikan, `/` kembali membuka halaman login.
 
 - Tampilannya seperti **lembar daftar hadir**: kop surat sekolah (logo, nama, slogan, alamat, telepon,
   email, NPSN), tanggal & jam, sapaan sesuai waktu (*Selamat pagi!*) dengan ringkasan satu kalimat, lalu
@@ -261,13 +264,20 @@ saja tanpa login. Tautannya juga ada di halaman login dan di dashboard pimpinan.
   isinya tiap menit tanpa dimuat ulang: orang yang baru presensi atau izin barisnya disorot dan
   capnya "dicapkan". Tanggal berganti sendiri tengah malam. Di layar lebar, daftar panjang dibagi
   menjadi dua halaman berdampingan, dan lebih dari 24 orang memakai baris yang lebih rapat.
-- **Gulir otomatis** (layar lebar ≥ 1100 px, mis. TV): bila daftar lebih panjang dari layar, halaman
-  diam 8 detik di atas (kop & jam terbaca), turun pelan-pelan, diam 6 detik di bawah, lalu kembali ke
-  atas. Judul kolom tetap menempel di atas layar, dan garis merah tipis di tepi bawah menunjukkan sejauh
-  mana daftar sudah digulir. Bila ada yang memakai mouse, keyboard, atau layar sentuh, gulir berhenti
-  dan berlanjut setelah 30 detik tanpa sentuhan. Di HP tidak bergulir sendiri.
-  - Paksa nyala (mis. TV berdiri/portrait atau tablet): `/kehadiran?gulir=nyala`
-  - Matikan: `/kehadiran?gulir=mati`
+- **Gulir otomatis** (semua layar kecuali HP: TV, monitor, laptop, tablet): bila daftar lebih panjang
+  dari layar, halaman diam 8 detik di atas (kop & jam terbaca), turun pelan-pelan, diam 6 detik di
+  bawah, lalu kembali ke atas. Bila daftarnya muat satu layar, tidak ada yang perlu digulir. Judul
+  kolom tetap menempel di atas layar, dan garis merah tipis di tepi bawah menunjukkan sejauh mana daftar
+  sudah digulir. Bila ada yang menggulir, mengeklik, menyentuh, atau mengetik, gulir berhenti dan
+  berlanjut setelah 15 detik (tombol F11/Esc untuk layar penuh tidak menghentikannya).
+  - Paksa nyala (mis. di HP yang dipajang): `/?gulir=nyala`
+  - Matikan: `/?gulir=mati`
+- **Ganti hari:** lewat tengah malam halaman memuat ulang sendiri (paling lambat satu menit) dengan
+  tanggal baru, mulai dari atas. Daftar kembali kosong (semua *belum datang*, kecuali yang izin/cuti
+  masih berlangsung), dengan keterangan *Presensi hari ini dibuka pukul 05.00* sampai jam buka
+  presensi. Catatan hari sebelumnya tetap tersimpan dan bisa dilihat di Rekap/Ekspor. Yang belum
+  datang sampai jam penandaan alpa (bawaan 16.00, perlu cron scheduler) berubah menjadi *Tidak hadir
+  tanpa keterangan*.
 - Bisa juga **dicetak** (Ctrl+P) menjadi lembar daftar hadir A4.
 
 ### Data uji coba

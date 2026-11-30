@@ -17,11 +17,9 @@ use App\Http\Controllers\SchoolProfileController;
 use App\Http\Controllers\SettingController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', fn () => auth()->check()
-    ? redirect(auth()->user()->homeRoute())
-    : redirect()->route('login'));
-
-// Halaman publik: profil sekolah & daftar hadir hari ini (bisa dimatikan di Profil Sekolah).
+// Halaman utama & halaman publik: profil sekolah dan daftar hadir hari ini (bisa dimatikan di
+// Profil Sekolah). Yang sudah masuk diarahkan dari / ke aplikasinya; /kehadiran selalu daftar hadir.
+Route::get('/', [PublicBoardController::class, 'home'])->middleware('throttle:public')->name('home');
 Route::get('kehadiran', [PublicBoardController::class, 'show'])->middleware('throttle:public')->name('board');
 Route::get('logo-sekolah', [PublicBoardController::class, 'logo'])->middleware('throttle:public')->name('school.logo');
 

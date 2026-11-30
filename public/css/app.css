@@ -827,8 +827,9 @@ kbd { padding: 0 .3rem; border: 1px solid var(--border-strong); border-radius: 4
 .share-link__label { display: block; margin-bottom: .35rem; font-size: .92rem; font-weight: 600; }
 .share-link__row { display: flex; gap: .5rem; }
 .share-link__row .input { flex: 1; min-width: 0; font-size: .875rem; }
-.share-link .hint:empty { display: none; }
-.share-link .hint { margin-top: .35rem; color: var(--hadir); font-weight: 600; }
+.share-link [data-copy-status]:empty { display: none; }
+.share-link [data-copy-status] { margin-top: .35rem; color: var(--hadir); font-weight: 600; }
+.share-link__note { margin-top: .5rem; overflow-wrap: anywhere; }
 .privacy-note { display: flex; gap: .6rem; padding: .85rem 1rem; border-radius: var(--r-md); background: var(--surface-2); font-size: .9rem; }
 .privacy-note .icon { flex-shrink: 0; margin-top: .15rem; color: var(--muted); }
 
