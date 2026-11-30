@@ -264,14 +264,13 @@ dimatikan, `/` kembali membuka halaman login.
   isinya tiap menit tanpa dimuat ulang: orang yang baru presensi atau izin barisnya disorot dan
   capnya "dicapkan". Tanggal berganti sendiri tengah malam. Di layar lebar, daftar panjang dibagi
   menjadi dua halaman berdampingan, dan lebih dari 24 orang memakai baris yang lebih rapat.
-- **Gulir otomatis** (semua layar kecuali HP: TV, monitor, laptop, tablet): bila daftar lebih panjang
-  dari layar, halaman diam 8 detik di atas (kop & jam terbaca), turun pelan-pelan, diam 6 detik di
-  bawah, lalu kembali ke atas. Bila daftarnya muat satu layar, tidak ada yang perlu digulir. Judul
-  kolom tetap menempel di atas layar, dan garis merah tipis di tepi bawah menunjukkan sejauh mana daftar
-  sudah digulir. Bila ada yang menggulir, mengeklik, menyentuh, atau mengetik, gulir berhenti dan
-  berlanjut setelah 15 detik (tombol F11/Esc untuk layar penuh tidak menghentikannya).
-  - Paksa nyala (mis. di HP yang dipajang): `/?gulir=nyala`
-  - Matikan: `/?gulir=mati`
+- **Gulir otomatis** (bawaan, di semua perangkat: TV, monitor, laptop, tablet, dan HP): bila daftar
+  lebih panjang dari layar, halaman diam 8 detik di atas (kop & jam terbaca), turun pelan-pelan, diam
+  6 detik di bawah, lalu kembali ke atas. Bila daftarnya muat satu layar, tidak ada yang perlu
+  digulir. Judul kolom tetap menempel di atas layar, dan garis merah tipis di tepi bawah menunjukkan
+  sejauh mana daftar sudah digulir. Bila ada yang menggulir, mengeklik, menyentuh, atau mengetik,
+  gulir berhenti dan berlanjut setelah 15 detik (tombol F11/Esc untuk layar penuh tidak
+  menghentikannya). Untuk mematikannya, buka alamat dengan `?gulir=mati` (mis. `/?gulir=mati`).
 - **Ganti hari:** lewat tengah malam halaman memuat ulang sendiri (paling lambat satu menit) dengan
   tanggal baru, mulai dari atas. Daftar kembali kosong (semua *belum datang*, kecuali yang izin/cuti
   masih berlangsung), dengan keterangan *Presensi hari ini dibuka pukul 05.00* sampai jam buka

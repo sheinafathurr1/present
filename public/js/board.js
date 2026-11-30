@@ -93,17 +93,13 @@
     /* ---------- Gulir otomatis untuk TV ----------
      *
      * Bila daftar lebih panjang dari layar: diam sebentar di atas (kop & jam terbaca),
-     * turun pelan-pelan, diam di bawah, lalu kembali ke atas. Berjalan di semua layar
-     * kecuali HP (layar sentuh kecil), termasuk browser TV yang lebarnya hanya 960 px.
-     * Berhenti sebentar bila ada yang menggulir, mengeklik, menyentuh, atau mengetik.
+     * turun pelan-pelan, diam di bawah, lalu kembali ke atas. Aktif di semua perangkat
+     * (TV, monitor, laptop, tablet, HP). Berhenti sebentar bila ada yang menggulir,
+     * mengeklik, menyentuh, atau mengetik, lalu lanjut sendiri.
      *
-     * Bisa dipaksa lewat alamat: ?gulir=nyala (mis. di HP/tablet yang dipajang)
-     * atau dimatikan: ?gulir=mati.
+     * Bisa dimatikan lewat alamat: ?gulir=mati.
      */
-    var mode = /[?&]gulir=(nyala|mati)\b/.exec(window.location.search);
-    mode = mode ? mode[1] : null;
-    var phone = window.matchMedia('(hover: none) and (pointer: coarse)').matches
-        && Math.min(window.screen.width, window.screen.height) < 600;
+    var off = /[?&]gulir=mati\b/.test(window.location.search);
     var calm = window.matchMedia('(prefers-reduced-motion: reduce)');
     var note = document.querySelector('[data-scroll-note]');
     var noteText = note && note.querySelector('[data-scroll-text]');
@@ -125,8 +121,7 @@
     var shown = '';
 
     function enabled() {
-        if (mode === 'mati') return false;
-        return mode === 'nyala' || !phone;
+        return !off;
     }
 
     function room() {
