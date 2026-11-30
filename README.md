@@ -338,13 +338,18 @@ Natal) dan libur yang mengikuti Paskah tetap terisi. Libur nasional bisa ditanda
 ### Penjadwal otomatis
 
 Penandaan Alpa harian dan pembaruan libur nasional membutuhkan scheduler.
+Penandaan Alpa dimulai pada jam penandaan (bawaan 16.00, `PRESENSI_ABSENT_MARKING_TIME`) lalu
+**diulang tiap 15 menit sampai tengah malam**. Jadi bila cron atau server sempat tidak berjalan tepat
+pukul 16.00 (mis. cron baru dipasang malam hari), penandaan hari itu tetap menyusul. Yang sudah
+punya catatan (hadir, izin, atau sudah Alpa) tidak diubah.
 Di hosting (menu *Cron Jobs*) atau server Linux, tambahkan:
 
 ```
 * * * * * cd /path/ke/presensi-sekolah && php artisan schedule:run >> /dev/null 2>&1
 ```
 
-Tanpa scheduler aplikasi tetap berjalan; penandaan Alpa bisa dijalankan manual:
+Tanpa scheduler aplikasi tetap berjalan; penandaan Alpa bisa dijalankan manual **setelah jam
+sekolah selesai** (perintah ini langsung menandai semua yang belum presensi pada tanggal itu):
 
 ```bash
 php artisan presensi:tandai-alpa --tanggal=2026-11-18

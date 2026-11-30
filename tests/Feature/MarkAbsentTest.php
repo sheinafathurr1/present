@@ -6,12 +6,46 @@ use App\Enums\AttendanceStatus;
 use App\Models\Attendance;
 use App\Models\Holiday;
 use App\Models\User;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class MarkAbsentTest extends TestCase
 {
     use RefreshDatabase;
+
+    public function test_marking_repeats_after_marking_time_until_midnight(): void
+    {
+        $event = collect(app(Schedule::class)->events())
+            ->first(fn ($event) => str_contains((string) $event->command, 'presensi:tandai-alpa'));
+        $this->assertNotNull($event);
+
+        $due = function (int $hour, int $minute) use ($event): bool {
+            $this->travelTo(now()->setDate(2026, 11, 11)->setTime($hour, $minute));
+
+            return $event->isDue($this->app) && $event->filtersPass($this->app);
+        };
+
+        $this->assertFalse($due(15, 45), 'Belum jam penandaan');
+        $this->assertTrue($due(16, 0));
+        $this->assertFalse($due(16, 7), 'Hanya tiap 15 menit');
+        $this->assertTrue($due(22, 45), 'Cron yang baru jalan malam hari tetap menyusulkan penandaan');
+        $this->assertTrue($due(23, 45));
+        $this->assertFalse($due(0, 0), 'Lewat tengah malam: hari baru');
+        $this->assertFalse($due(9, 30));
+    }
+
+    public function test_repeated_marking_does_not_duplicate_records(): void
+    {
+        $this->travelTo(now()->setDate(2026, 11, 11)->setTime(16, 0));
+        $alpa = User::factory()->create();
+
+        $this->artisan('presensi:tandai-alpa')->expectsOutputToContain('1 guru/staf ditandai Alpa');
+        $this->travelTo(now()->setTime(16, 15));
+        $this->artisan('presensi:tandai-alpa')->expectsOutputToContain('0 guru/staf ditandai Alpa');
+
+        $this->assertSame(1, $alpa->attendances()->count());
+    }
 
     public function test_only_people_without_any_record_are_marked_absent(): void
     {

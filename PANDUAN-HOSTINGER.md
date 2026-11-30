@@ -181,7 +181,8 @@ php artisan optimize
 
 ## 5. Pasang penjadwal (cron)
 
-Penjadwal dibutuhkan untuk menandai **Tidak hadir tanpa keterangan** pukul 16.00 dan memperbarui
+Penjadwal dibutuhkan untuk menandai **Tidak hadir tanpa keterangan** mulai pukul 16.00 (diulang tiap
+15 menit sampai tengah malam, jadi tetap menyusul bila cron sempat terlambat) dan memperbarui
 libur nasional tiap minggu.
 
 Dari folder aplikasi, cetak perintah cron yang siap ditempel (jalur PHP 8.3 dan folder aplikasi
@@ -246,7 +247,7 @@ jalankan dengan `PHP_BIN=/opt/alt/php83/usr/bin/php bash scripts/perbarui-server
 | Tombol presensi di HP tidak pernah aktif | Pastikan dibuka lewat `https://` dan SSL subdomain aktif. |
 | Impor Excel gagal membaca file | Aktifkan ekstensi `zip` dan `xmlreader` di *PHP Configuration*. |
 | Jam di aplikasi selisih 1–2 jam | Sesuaikan `APP_TIMEZONE`, lalu `php artisan optimize`. |
-| Alpa sore tidak pernah tercatat | Cron belum jalan; periksa langkah 5 dan jalur PHP-nya. |
+| Lewat pukul 16.00 masih tertulis *belum datang* | Tunggu hingga 15 menit (penandaan diulang tiap 15 menit). Bila tetap, cron belum jalan: periksa langkah 5 dan jalur PHP-nya. Untuk hari ini bisa juga dijalankan manual **setelah jam sekolah**: `php artisan presensi:tandai-alpa`. |
 
 **Cadangan:** selain cadangan otomatis Hostinger (*Files → Backups*), sesekali unduh ekspor database
 dari *phpMyAdmin* dan folder `~/presensi-app/storage/app/private` (lampiran izin & logo sekolah).
