@@ -325,6 +325,51 @@
     .buku--dua { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
 }
 
+/* ---------- Layar lebar: kop, judul & sapaan tetap; hanya daftar yang bergulir ----------
+ * Lembar setinggi layar. Kop, judul, sapaan, dan kaki tidak ikut bergulir; daftar nama
+ * bergulir di wadahnya sendiri (otomatis lewat board.js) dengan judul kolom menempel.
+ * HP tetap bergulir satu halaman penuh agar kop tidak menyita setengah layar. */
+@media screen and (min-width: 721px) and (min-height: 480px) {
+    .papan { height: 100vh; height: 100dvh; overflow: hidden; }
+    .lembar { display: flex; flex-direction: column; height: 100%; }
+    .lembar::before, .kop, .kaki { flex: none; }
+    .isi { display: flex; flex: 1; flex-direction: column; min-height: 0; padding-bottom: 0; }
+    .isi__kepala { flex: none; padding-bottom: 1.1rem; }
+    .buku-gulir {
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        scrollbar-width: thin;
+        scrollbar-color: rgb(30 43 74 / 25%) transparent;
+    }
+    .buku-gulir .buku { margin-top: 0; }
+    .buku-gulir .isi__catatan { margin-bottom: 1rem; }
+    .kaki { padding-top: .7rem; padding-bottom: .8rem; }
+    .libur { flex: 1; }
+}
+
+/* Layar pendek (mis. browser TV 960×540, laptop 1366×768): kop & judul diringkas agar daftar
+ * tetap punya ruang. Alamat & kontak disembunyikan; nama, slogan, tanggal & jam tetap tampil. */
+@media screen and (min-width: 721px) and (min-height: 480px) and (max-height: 800px) {
+    .papan { padding: 0; }
+    .lembar { border-radius: 0; box-shadow: none; }
+    .lembar::before { height: 6px; }
+    .kop { padding-top: .6rem; padding-bottom: .55rem; border-bottom-width: 2px; }
+    .kop__logo { width: 56px; height: 56px; }
+    .kop__nama { font-size: clamp(1.2rem, .9rem + 1.2vw, 1.75rem); }
+    .kop__slogan { font-size: .92rem; }
+    .kop__alamat, .kop__kontak { display: none; }
+    .kop__tanggal { font-size: .88rem; }
+    .kop__jam { font-size: clamp(1.9rem, 1.2rem + 2vw, 2.6rem); }
+    .isi { padding-top: .6rem; }
+    .isi__kepala { padding-bottom: .55rem; }
+    .judul { font-size: 1rem; }
+    .sapa { margin-top: .35rem; font-size: .92rem; }
+    .kaki { padding-top: .45rem; padding-bottom: .5rem; font-size: .82rem; }
+    .kaki__tombol { min-height: 36px; padding: .3rem .8rem; }
+}
+
 /* Layar sempit: dua halaman disambung jadi satu daftar. */
 @media (max-width: 1099px) {
     .buku--dua .halaman + .halaman thead, .buku--dua .bagian--lanjutan { display: none; }

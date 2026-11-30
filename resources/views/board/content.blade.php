@@ -58,7 +58,6 @@
         $tilts = [-3, 1.5, -1.2, 2.4, -2.2, 0.8];
     @endphp
 
-    <h1 class="judul">Daftar Hadir Guru dan Tenaga Kependidikan</h1>
     @php
         // Kalimat dirangkai di sini agar tanda baca menempel tanpa spasi (semua angka berupa bilangan bulat).
         $late = $c['terlambat'] ? ', <span class="hitung hitung--terlambat">'.$c['terlambat'].'</span> di antaranya terlambat' : '';
@@ -71,8 +70,13 @@
             : 'Hari ini <span class="hitung hitung--hadir">'.$c['hadir'].' dari '.$total.'</span> guru &amp; staf sudah hadir'.$late.'.'
                 .($restText ? ' '.e(ucfirst($restText)).'.' : ''));
     @endphp
-    <p class="sapa"><strong>{{ $greeting }}!</strong> {!! $summary !!}</p>
+    <div class="isi__kepala">
+        <h1 class="judul">Daftar Hadir Guru dan Tenaga Kependidikan</h1>
+        <p class="sapa"><strong>{{ $greeting }}!</strong> {!! $summary !!}</p>
+    </div>
 
+    {{-- Di layar lebar hanya bagian ini yang bergulir; kop, judul, dan sapaan tetap di atas. --}}
+    <div class="buku-gulir" data-scroll-box>
     <div class="buku @if (count($pages) > 1) buku--dua @endif @if ($total > 24) buku--padat @endif @unless ($showTimes) buku--tanpa-jam @endunless">
         @foreach ($pages as $pageIndex => $page)
             <table class="halaman">
@@ -136,6 +140,10 @@
             </table>
         @endforeach
     </div>
+    <p class="isi__catatan" data-updated-note>Diperbarui otomatis tiap menit · terakhir pukul {{ now()->format('H.i') }}</p>
+    </div>
 @endif
 
-<p class="isi__catatan" data-updated-note>Diperbarui otomatis tiap menit · terakhir pukul {{ now()->format('H.i') }}</p>
+@if ($dayOff || $board['total'] === 0)
+    <p class="isi__catatan" data-updated-note>Diperbarui otomatis tiap menit · terakhir pukul {{ now()->format('H.i') }}</p>
+@endif

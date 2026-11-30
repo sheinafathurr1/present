@@ -59,8 +59,12 @@
                 board.querySelectorAll('[data-key]').forEach(function (row) { before[row.dataset.key] = row.dataset.status; });
 
                 // Isinya HTML halaman ini sendiri dari server (nama dll. sudah di-escape oleh Blade);
-                // skrip tidak pernah dijalankan lewat innerHTML.
+                // skrip tidak pernah dijalankan lewat innerHTML. Posisi gulir daftar dipertahankan.
+                var list = board.querySelector('[data-scroll-box]');
+                var kept = list ? list.scrollTop : 0;
                 board.innerHTML = fresh.innerHTML;
+                list = board.querySelector('[data-scroll-box]');
+                if (list && kept) list.scrollTop = kept;
 
                 // Yang baru presensi/izin: capnya "dicapkan" dan barisnya disorot sebentar.
                 board.querySelectorAll('[data-key]').forEach(function (row) {
@@ -124,8 +128,34 @@
         return !off;
     }
 
+    // Yang digulir: wadah daftar bila kop & judul dibuat tetap (layar lebar), atau seluruh halaman (HP).
+    function box() {
+        var el = board.querySelector('[data-scroll-box]');
+        return el && window.getComputedStyle(el).overflowY !== 'visible' ? el : null;
+    }
+
+    function position() {
+        var el = box();
+        return el ? el.scrollTop : window.scrollY;
+    }
+
     function room() {
-        return document.documentElement.scrollHeight - window.innerHeight;
+        var el = box();
+        return el ? el.scrollHeight - el.clientHeight : document.documentElement.scrollHeight - window.innerHeight;
+    }
+
+    function viewHeight() {
+        var el = box();
+        return el ? el.clientHeight : window.innerHeight;
+    }
+
+    function scrollStep(px) {
+        var el = box();
+        if (el) el.scrollTop += px; else window.scrollBy(0, px);
+    }
+
+    function scrollToY(y, smooth) {
+        (box() || window).scrollTo({ top: y, behavior: smooth ? 'smooth' : 'auto' });
     }
 
     function showNote(text) {
@@ -149,7 +179,7 @@
     function showTrack(visible) {
         if (!track) return;
         if (track.hidden === visible) track.hidden = !visible;
-        if (visible && progress) progress.style.transform = 'scaleX(' + Math.min(1, window.scrollY / Math.max(1, room())) + ')';
+        if (visible && progress) progress.style.transform = 'scaleX(' + Math.min(1, position() / Math.max(1, room())) + ')';
     }
 
     function frame(now) {
@@ -175,17 +205,17 @@
             } else if (phase === 'down') {
                 if (calm.matches) {
                     if (now - phaseSince >= JUMP_EVERY) {
-                        window.scrollTo(0, Math.min(room(), window.scrollY + Math.round(window.innerHeight * 0.7)));
+                        scrollToY(Math.min(room(), position() + Math.round(viewHeight() * 0.7)), false);
                         phaseSince = now;
                     }
                 } else {
                     carry += SPEED * dt / 1000;
                     var step = Math.floor(carry);
-                    if (step >= 1) { window.scrollBy(0, step); carry -= step; }
+                    if (step >= 1) { scrollStep(step); carry -= step; }
                 }
-                if (window.scrollY >= room() - 1) { phase = 'bottom'; phaseSince = now; }
+                if (position() >= room() - 1) { phase = 'bottom'; phaseSince = now; }
             } else if (phase === 'bottom' && now - phaseSince >= PAUSE_BOTTOM) {
-                window.scrollTo({ top: 0, behavior: calm.matches ? 'auto' : 'smooth' });
+                scrollToY(0, !calm.matches);
                 phase = 'top';
                 phaseSince = now;
             }
@@ -196,7 +226,7 @@
     function start() {
         if (running || !enabled()) return;
         running = true;
-        phase = window.scrollY > 0 ? 'down' : 'top';
+        phase = position() > 0 ? 'down' : 'top';
         phaseSince = performance.now();
         window.requestAnimationFrame(frame);
     }

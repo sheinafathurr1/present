@@ -276,7 +276,10 @@ dimatikan, `/` kembali membuka halaman login.
 - **Gulir otomatis** (bawaan, di semua perangkat: TV, monitor, laptop, tablet, dan HP): bila daftar
   lebih panjang dari layar, halaman diam 8 detik di atas (kop & jam terbaca), turun pelan-pelan, diam
   6 detik di bawah, lalu kembali ke atas. Bila daftarnya muat satu layar, tidak ada yang perlu
-  digulir. Judul kolom tetap menempel di atas layar, dan garis merah tipis di tepi bawah menunjukkan
+  digulir. Di layar lebar (TV, monitor, laptop, tablet) **kop sekolah, judul, dan sapaan tetap diam**;
+  hanya daftar nama di bawahnya yang bergulir, dengan judul kolom menempel. Di layar pendek (mis.
+  browser TV 960×540 atau laptop 1366×768) kop diringkas agar daftar tetap lega. Di HP seluruh halaman
+  yang bergulir agar kop tidak menyita setengah layar. Garis merah tipis di tepi bawah menunjukkan
   sejauh mana daftar sudah digulir. Bila ada yang menggulir, mengeklik, menyentuh, atau mengetik,
   gulir berhenti dan berlanjut setelah 15 detik (tombol F11/Esc untuk layar penuh tidak
   menghentikannya). Untuk mematikannya, buka alamat dengan `?gulir=mati` (mis. `/?gulir=mati`).
