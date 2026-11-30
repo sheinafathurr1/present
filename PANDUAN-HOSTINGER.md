@@ -97,11 +97,11 @@ APP_TIMEZONE=Asia/Jakarta          # WITA: Asia/Makassar, WIT: Asia/Jayapura
 LOG_LEVEL=warning
 
 DB_CONNECTION=mysql
-DB_HOST=localhost
+DB_HOST=localhost                  # harus localhost, bukan 127.0.0.1
 DB_PORT=3306
 DB_DATABASE=u123456789_presensi
 DB_USERNAME=u123456789_presensi
-DB_PASSWORD=kata-sandi-database-dari-langkah-1
+DB_PASSWORD='kata-sandi-database'  # pakai tanda petik tunggal bila ada #, $, spasi, dll.
 
 SESSION_SECURE_COOKIE=true
 QUEUE_CONNECTION=sync
@@ -123,7 +123,26 @@ php artisan migrate --force --seed
 ```
 
 **Catat username dan kata sandi admin** yang tampil di layar. Kata sandi ini tidak ditampilkan lagi.
-Bila muncul galat koneksi database, periksa isian `DB_*`; bila sudah benar, coba `DB_HOST=127.0.0.1`.
+
+Bila muncul **`Access denied for user ...`**:
+
+1. Pastikan `DB_HOST=localhost`. User database Hostinger hanya boleh masuk dari `localhost`, jadi
+   `127.0.0.1` ditolak walaupun kata sandinya benar.
+2. Coba kata sandinya langsung (ketik kata sandi saat diminta):
+
+   ```bash
+   mysql -h localhost -u u123456789_presensi -p u123456789_presensi -e "select 1"
+   ```
+
+   Bila ini juga ditolak, kata sandinya salah: atur ulang di hPanel (*Databases → MySQL Databases*,
+   menu di samping user) lalu tulis yang baru di `.env`.
+3. Kata sandi yang berisi `#`, `$`, spasi, atau tanda petik harus diberi **petik tunggal** di `.env`,
+   mis. `DB_PASSWORD='Ab#12$cd'`. Tanpa petik, `#` dianggap awal komentar sehingga kata sandinya terpotong.
+4. Bersihkan pengaturan lama, lalu ulangi:
+
+   ```bash
+   php artisan config:clear && php artisan migrate --force --seed
+   ```
 
 ---
 
@@ -211,6 +230,7 @@ jalankan dengan `PHP_BIN=/opt/alt/php83/usr/bin/php bash scripts/perbarui-server
 
 | Gejala | Yang dicek |
 |---|---|
+| `Access denied for user` saat migrate | `DB_HOST=localhost` (bukan `127.0.0.1`), kata sandi benar & diberi petik tunggal bila ada simbol; lihat langkah 3. |
 | **500 Server Error** | Baca galatnya: `tail -n 40 ~/presensi-app/storage/logs/laravel.log`. Paling sering isian database di `.env` salah. |
 | Sudah mengubah `.env` tapi tidak berpengaruh | Jalankan `php artisan optimize` lagi (pengaturan ikut tersimpan di cache). |
 | Tampilan berantakan / tanpa warna | `APP_URL` harus sama persis dengan alamat yang dibuka, termasuk `https://`. Lalu `php artisan optimize`. |
