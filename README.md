@@ -260,7 +260,14 @@ saja tanpa login. Tautannya juga ada di halaman login dan di dashboard pimpinan.
 - Untuk TV: buka alamatnya di browser TV/mini PC dalam mode layar penuh. Halaman memperbarui
   isinya tiap menit tanpa dimuat ulang: orang yang baru presensi atau izin barisnya disorot dan
   capnya "dicapkan". Tanggal berganti sendiri tengah malam. Di layar lebar, daftar panjang dibagi
-  menjadi dua halaman berdampingan agar muat tanpa digulir.
+  menjadi dua halaman berdampingan, dan lebih dari 24 orang memakai baris yang lebih rapat.
+- **Gulir otomatis** (layar lebar ≥ 1100 px, mis. TV): bila daftar lebih panjang dari layar, halaman
+  diam 8 detik di atas (kop & jam terbaca), turun pelan-pelan, diam 6 detik di bawah, lalu kembali ke
+  atas. Judul kolom tetap menempel di atas layar, dan garis merah tipis di tepi bawah menunjukkan sejauh
+  mana daftar sudah digulir. Bila ada yang memakai mouse, keyboard, atau layar sentuh, gulir berhenti
+  dan berlanjut setelah 30 detik tanpa sentuhan. Di HP tidak bergulir sendiri.
+  - Paksa nyala (mis. TV berdiri/portrait atau tablet): `/kehadiran?gulir=nyala`
+  - Matikan: `/kehadiran?gulir=mati`
 - Bisa juga **dicetak** (Ctrl+P) menjadi lembar daftar hadir A4.
 
 ### Data uji coba

@@ -71,6 +71,7 @@
     max-width: 1800px;
     margin: 0 auto;
     overflow: hidden;
+    overflow: clip; /* tidak membuat wadah gulir, jadi judul kolom bisa menempel di atas layar */
     background: var(--kertas);
     border-radius: 3px;
     box-shadow: 0 1px 2px rgb(70 52 20 / 10%), 0 14px 36px rgb(70 52 20 / 14%);
@@ -162,6 +163,9 @@
     text-align: left;
     text-transform: uppercase;
     color: var(--tinta-2);
+    position: sticky;
+    top: 0;
+    z-index: 2;
 }
 /* Lebar kolom lewat <col>, agar tetap sejajar walau judul kolom halaman kedua disembunyikan. */
 .kolom-no { width: 3.2rem; }
@@ -195,6 +199,13 @@
 .bagian--lanjutan th { color: var(--tinta-2); }
 
 .ket__kosong { padding-bottom: 1px; border-bottom: 1.5px dotted currentColor; font-family: var(--serif); font-size: 1rem; font-style: italic; color: var(--tinta-3); }
+
+/* Daftar panjang (lebih dari 24 orang): baris lebih rapat. */
+.buku--padat .halaman tbody td, .buku--padat .halaman tbody th { padding-top: .3rem; padding-bottom: .3rem; }
+.buku--padat .nama__orang { font-size: .96rem; }
+.buku--padat .nama__jabatan { font-size: .76rem; }
+.buku--padat .halaman tr.bagian th { padding-top: .7rem; }
+.buku--padat .cap { font-size: .72rem; padding-top: .16rem; padding-bottom: .12rem; }
 
 /* Baris yang statusnya baru berubah disorot seperti stabilo. */
 .baris.is-baru { animation: stabilo 3s ease-out; }
@@ -244,6 +255,26 @@
     0% { opacity: 0; transform: rotate(var(--miring, -2deg)) scale(1.9); }
     55% { opacity: 1; transform: rotate(var(--miring, -2deg)) scale(.92); }
     100% { opacity: 1; transform: rotate(var(--miring, -2deg)) scale(1); }
+}
+
+/* ---------- Penanda gulir otomatis (TV) ---------- */
+
+.gulir-jalur { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; height: 5px; background: rgb(30 43 74 / 10%); }
+.gulir-jalur span { display: block; height: 100%; background: var(--merah); transform: scaleX(0); transform-origin: left; }
+.gulir {
+    position: fixed;
+    right: clamp(.75rem, 2vw, 2rem);
+    bottom: calc(5px + clamp(.75rem, 2vw, 1.5rem));
+    z-index: 5;
+    margin: 0;
+    padding: .45rem .9rem;
+    border: 1px solid rgb(30 43 74 / 18%);
+    border-radius: 999px;
+    background: var(--kertas);
+    box-shadow: 0 2px 10px rgb(70 52 20 / 14%);
+    font-size: .8rem;
+    font-weight: 600;
+    color: var(--tinta-2);
 }
 
 /* ---------- Hari libur ---------- */
@@ -376,7 +407,8 @@
     /* Grid & overflow mengacaukan pemotongan halaman di Chrome: pakai alur biasa. */
     .lembar { overflow: visible; background: #fff; box-shadow: none; }
     .buku { display: block; }
-    .skip-link, .kaki__tombol, .isi__catatan { display: none !important; }
+    .skip-link, .kaki__tombol, .isi__catatan, .gulir, .gulir-jalur { display: none !important; }
+    .halaman thead th { position: static; }
     .buku--dua { grid-template-columns: minmax(0, 1fr); }
     .buku--dua .halaman + .halaman thead, .bagian--lanjutan { display: none; }
     .halaman tr { break-inside: avoid; }

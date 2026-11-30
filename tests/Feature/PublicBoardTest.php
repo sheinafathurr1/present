@@ -128,6 +128,18 @@ class PublicBoardTest extends TestCase
                 'A. Guru (lanjutan)', '7.', 'Guru Tambahan 4']);
     }
 
+    public function test_long_lists_get_compact_rows_and_auto_scroll_controls(): void
+    {
+        User::factory()->count(20)->create();
+        $this->get('/kehadiran')->assertOk()->assertDontSee('buku--padat', false);
+
+        User::factory()->count(5)->create();
+        $this->get('/kehadiran')->assertOk()
+            ->assertSee('buku--padat', false)
+            ->assertSee('data-scroll-track', false)
+            ->assertSee('data-scroll-note', false);
+    }
+
     public function test_times_can_be_hidden_and_page_turned_off(): void
     {
         $this->staff();

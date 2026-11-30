@@ -77,6 +77,9 @@
     </footer>
 </div>
 
+<div class="gulir-jalur" data-scroll-track hidden aria-hidden="true"><span data-scroll-progress></span></div>
+<p class="gulir" data-scroll-note hidden role="status"><span data-scroll-text></span></p>
+
 <script src="{{ asset('js/board.js') }}?v={{ filemtime(public_path('js/board.js')) }}" defer></script>
 </body>
 </html>

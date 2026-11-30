@@ -74,7 +74,8 @@
     <section class="card" aria-labelledby="judul-publik">
         <h2 id="judul-publik" class="card__title"><x-icon name="monitor" /> Halaman publik daftar hadir</h2>
         <p class="card__intro">Halaman yang bisa dibuka siapa saja tanpa login: tanggal hari ini, profil sekolah, dan siapa yang sudah hadir,
-            belum hadir, atau izin. Cocok dipasang di TV ruang guru atau lobi; isinya diperbarui otomatis tiap menit.</p>
+            belum hadir, atau izin. Cocok dipasang di TV ruang guru atau lobi: isinya diperbarui otomatis tiap menit, dan bila daftarnya
+            lebih panjang dari layar, halaman bergulir sendiri.</p>
 
         <input type="hidden" name="public_board" value="0">
         <label class="check">

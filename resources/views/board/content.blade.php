@@ -69,7 +69,7 @@
     @endphp
     <p class="sapa"><strong>{{ $greeting }}!</strong> {!! $summary !!}</p>
 
-    <div class="buku @if (count($pages) > 1) buku--dua @endif @unless ($showTimes) buku--tanpa-jam @endunless">
+    <div class="buku @if (count($pages) > 1) buku--dua @endif @if ($total > 24) buku--padat @endif @unless ($showTimes) buku--tanpa-jam @endunless">
         @foreach ($pages as $pageIndex => $page)
             <table class="halaman">
                 @if ($pageIndex === 0)<caption class="sr-only">Daftar hadir hari ini</caption>@endif
