@@ -181,18 +181,21 @@ php artisan optimize
 Penjadwal dibutuhkan untuk menandai **Tidak hadir tanpa keterangan** pukul 16.00 dan memperbarui
 libur nasional tiap minggu.
 
-Cari jalur lengkap PHP dan aplikasi:
+Dari folder aplikasi, cetak perintah cron yang siap ditempel (jalur PHP 8.3 dan folder aplikasi
+diisi otomatis, walaupun `php` di SSH berupa alias):
 
 ```bash
-which php && echo ~/presensi-app/artisan
+cd ~/presensi-app && php -r 'echo PHP_BINARY." ".getcwd()."/artisan schedule:run\n";'
 ```
 
-Di hPanel → *Advanced → Cron Jobs* → *Custom*, buat cron **setiap menit** (`* * * * *`) dengan
-perintah (gabungkan dua jalur di atas):
+Hasilnya kira-kira:
 
 ```text
 /opt/alt/php83/usr/bin/php /home/u123456789/presensi-app/artisan schedule:run
 ```
+
+Di hPanel → *Advanced → Cron Jobs* → *Custom*, buat cron **setiap menit** (`* * * * *`) dan tempel
+perintah tersebut.
 
 Periksa jadwalnya:
 
