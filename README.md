@@ -173,6 +173,15 @@ lewat panel hosting (collation `utf8mb4_unicode_ci`).
 
 Di hosting, arahkan *document root* domain ke folder **`public`**.
 
+**Hostinger:** panduan langkah demi langkah untuk Web Hosting (hPanel) dengan subdomain ada di
+[PANDUAN-HOSTINGER.md](PANDUAN-HOSTINGER.md).
+
+Memperbarui aplikasi di server (lewat SSH) setelah ada perubahan:
+
+```bash
+bash scripts/perbarui-server.sh
+```
+
 ### Langkah pertama setelah login sebagai admin
 
 1. **Pengaturan → Lokasi presensi.** Buka halaman ini **dari HP** sambil berdiri di tengah
@@ -387,6 +396,7 @@ Struktur penting:
 | `app/Http/Controllers/PublicBoardController.php` | Halaman publik daftar hadir hari ini & logo sekolah |
 | `app/Http/Controllers/SchoolProfileController.php` | Profil & logo sekolah, pengaturan halaman publik |
 | `app/Services/EmployeeImporter.php` | Membaca, memeriksa, dan menyimpan impor guru & staf (Excel/CSV) |
+| `scripts/perbarui-server.sh` | Memperbarui aplikasi di server: ambil kode, dependensi, migrasi, cache |
 | `contoh-impor/` | File contoh untuk mencoba impor (dicek oleh `tests/Feature/ImportSampleFilesTest.php`) |
 | `app/Services/AttendanceExporter.php` | Ekspor presensi per orang / semua orang untuk rentang tanggal |
 | `public/js/presence.js` | Pembacaan lokasi GPS & tombol presensi di HP |
