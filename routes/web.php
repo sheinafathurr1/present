@@ -11,13 +11,19 @@ use App\Http\Controllers\HistoryController;
 use App\Http\Controllers\HolidayController;
 use App\Http\Controllers\LeaveRequestController;
 use App\Http\Controllers\PresenceController;
+use App\Http\Controllers\PublicBoardController;
 use App\Http\Controllers\ReportController;
+use App\Http\Controllers\SchoolProfileController;
 use App\Http\Controllers\SettingController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', fn () => auth()->check()
     ? redirect(auth()->user()->homeRoute())
     : redirect()->route('login'));
+
+// Halaman publik: profil sekolah & daftar hadir hari ini (bisa dimatikan di Profil Sekolah).
+Route::get('kehadiran', [PublicBoardController::class, 'show'])->middleware('throttle:public')->name('board');
+Route::get('logo-sekolah', [PublicBoardController::class, 'logo'])->middleware('throttle:public')->name('school.logo');
 
 Route::middleware('guest')->group(function () {
     Route::get('login', [LoginController::class, 'create'])->name('login');
@@ -65,6 +71,10 @@ Route::middleware('auth')->group(function () {
         Route::post('hari-libur/perbarui', [HolidayController::class, 'sync'])->name('holidays.sync');
         Route::patch('hari-libur/{holiday}/masuk', [HolidayController::class, 'toggle'])->name('holidays.toggle');
         Route::delete('hari-libur/{holiday}', [HolidayController::class, 'destroy'])->name('holidays.destroy');
+
+        Route::get('profil-sekolah', [SchoolProfileController::class, 'edit'])->name('school.edit');
+        Route::put('profil-sekolah', [SchoolProfileController::class, 'update'])->name('school.update');
+        Route::delete('profil-sekolah/logo', [SchoolProfileController::class, 'destroyLogo'])->name('school.logo.destroy');
 
         Route::get('pengaturan', [SettingController::class, 'edit'])->name('settings.edit');
         Route::put('pengaturan', [SettingController::class, 'update'])->name('settings.update');

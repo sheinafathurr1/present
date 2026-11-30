@@ -60,6 +60,22 @@ return [
 
         'school_days' => [1, 2, 3, 4, 5, 6],
         'joint_holidays_off' => true,
+
+        // Profil sekolah (menu Profil Sekolah), tampil di halaman publik.
+        'school_tagline' => null,
+        'school_npsn' => null,
+        'principal_name' => null,
+        'school_address' => null,
+        'school_phone' => null,
+        'school_email' => null,
+        'school_website' => null,
+        // Lokasi file logo di disk privat (storage/app/private), diunggah lewat dashboard.
+        'school_logo' => null,
+
+        // Halaman publik daftar hadir hari ini (/kehadiran), bisa dibuka tanpa login.
+        'public_board' => true,
+        // Tampilkan jam datang & pulang di halaman publik.
+        'public_board_times' => true,
     ],
 
 ];

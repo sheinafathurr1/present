@@ -33,6 +33,7 @@
     $nav[$monitor ? 'Saya' : 'Menu'] = $mine;
     if ($user->isAdmin()) {
         $nav['Kelola'] = [
+            ['route' => 'school.edit', 'match' => 'school.*', 'icon' => 'school', 'label' => 'Profil Sekolah'],
             ['route' => 'holidays.index', 'match' => 'holidays.*', 'icon' => 'calendar-off', 'label' => 'Hari Libur'],
             ['route' => 'settings.edit', 'match' => 'settings.*', 'icon' => 'sliders', 'label' => 'Pengaturan'],
         ];

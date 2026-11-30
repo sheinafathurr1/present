@@ -39,6 +39,10 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('presence', fn (Request $request) => Limit::perMinute(12)
             ->by('presence:'.$request->user()?->id));
 
+        // Halaman publik daftar hadir: cukup untuk banyak HP/TV di jaringan sekolah yang sama.
+        RateLimiter::for('public', fn (Request $request) => Limit::perMinute(120)
+            ->by('public:'.$request->ip()));
+
         // Nama sekolah & pengaturan tersedia di semua tampilan (dibaca saat dipakai saja).
         View::composer('*', function ($view) {
             $view->with('schoolSettings', $this->app->make(SchoolSettings::class));

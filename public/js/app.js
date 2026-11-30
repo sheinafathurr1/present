@@ -284,4 +284,35 @@
             name.focus({ preventScroll: true });
         });
     });
+
+    /* ---------- Profil sekolah: pratinjau logo & salin tautan ---------- */
+
+    var logoInput = document.querySelector('[data-logo-input]');
+    var logoPreview = document.querySelector('[data-logo-preview]');
+    if (logoInput && logoPreview && window.URL) {
+        logoInput.addEventListener('change', function () {
+            var picked = logoInput.files && logoInput.files[0];
+            if (!picked || !/^image\//.test(picked.type)) return;
+            var img = document.createElement('img');
+            img.alt = 'Pratinjau logo baru (belum disimpan)';
+            img.src = URL.createObjectURL(picked);
+            logoPreview.replaceChildren(img);
+            logoPreview.classList.add('is-new');
+        });
+    }
+
+    document.querySelectorAll('[data-copy]').forEach(function (button) {
+        button.addEventListener('click', function () {
+            var source = document.querySelector(button.dataset.copy);
+            var status = button.closest('.share-link') && button.closest('.share-link').querySelector('[data-copy-status]');
+            if (!source) return;
+            var done = function () { if (status) status.textContent = 'Tautan disalin.'; };
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(source.value).then(done, function () { source.select(); });
+            } else {
+                source.select();
+                try { if (document.execCommand('copy')) done(); } catch (e) { /* biarkan terpilih untuk disalin manual */ }
+            }
+        });
+    });
 })();

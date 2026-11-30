@@ -7,6 +7,7 @@ use App\Models\Holiday;
 use App\Models\Setting;
 use App\Models\User;
 use Carbon\CarbonInterface;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * Pengaturan sekolah yang bisa diubah admin lewat dashboard.
@@ -22,6 +23,9 @@ class SchoolSettings
 
     /** @var array<string, bool> */
     private array $holidayCache = [];
+
+    /** Lokasi logo yang sudah diperiksa (false = belum diperiksa). */
+    private string|false|null $logo = false;
 
     /** @return array<string, mixed> */
     public function all(): array
@@ -51,11 +55,59 @@ class SchoolSettings
 
         $this->values = null;
         $this->holidayCache = [];
+        $this->logo = false;
     }
 
     public function schoolName(): string
     {
         return (string) $this->get('school_name', config('app.name'));
+    }
+
+    /* ---------- Profil sekolah & halaman publik ---------- */
+
+    /** Isian profil yang boleh kosong (diubah di menu Profil Sekolah). */
+    public const PROFILE_FIELDS = ['school_tagline', 'school_npsn', 'principal_name', 'school_address', 'school_phone', 'school_email', 'school_website'];
+
+    /** Satu isian profil, atau null bila kosong. */
+    public function profile(string $key): ?string
+    {
+        $value = $this->get($key);
+
+        return is_string($value) && trim($value) !== '' ? trim($value) : null;
+    }
+
+    /** Lokasi file logo di disk privat, bila ada dan filenya masih tersedia. */
+    public function logoPath(): ?string
+    {
+        if ($this->logo === false) {
+            $path = $this->profile('school_logo');
+            $this->logo = $path !== null && Storage::disk('local')->exists($path) ? $path : null;
+        }
+
+        return $this->logo;
+    }
+
+    public function hasLogo(): bool
+    {
+        return $this->logoPath() !== null;
+    }
+
+    /** Alamat logo. Nama filenya acak, jadi ikut berganti saat logo diganti (aman di-cache browser). */
+    public function logoUrl(): ?string
+    {
+        $path = $this->logoPath();
+
+        return $path === null ? null : route('school.logo', ['v' => pathinfo($path, PATHINFO_FILENAME)]);
+    }
+
+    public function publicBoardEnabled(): bool
+    {
+        return (bool) $this->get('public_board', true);
+    }
+
+    public function publicBoardShowsTimes(): bool
+    {
+        return (bool) $this->get('public_board_times', true);
     }
 
     /* ---------- Lokasi ---------- */

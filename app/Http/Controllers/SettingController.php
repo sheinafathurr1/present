@@ -20,7 +20,6 @@ class SettingController extends Controller
     public function update(Request $request, SchoolSettings $settings): RedirectResponse
     {
         $data = $request->validate([
-            'school_name' => ['required', 'string', 'max:150'],
             'school_lat' => ['nullable', 'numeric', 'between:-90,90', 'required_with:school_lng'],
             'school_lng' => ['nullable', 'numeric', 'between:-180,180', 'required_with:school_lat'],
             'radius_m' => ['required', 'integer', 'min:20', 'max:2000'],

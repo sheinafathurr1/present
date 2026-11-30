@@ -14,7 +14,6 @@ class SettingsTest extends TestCase
     public static function validPayload(): array
     {
         return [
-            'school_name' => 'SD Negeri Contoh 01',
             'school_lat' => '-6.2000000',
             'school_lng' => '106.8166660',
             'radius_m' => '120',

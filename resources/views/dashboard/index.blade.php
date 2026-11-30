@@ -14,7 +14,11 @@
 <div class="page-head" data-auto-refresh="120">
     <div>
         <h1>Kehadiran Hari Ini</h1>
-        <p class="lead">{{ $today->translatedFormat('l, d F Y') }} · diperbarui {{ now()->format('H:i') }}</p>
+        <p class="lead">{{ $today->translatedFormat('l, d F Y') }} · diperbarui {{ now()->format('H:i') }}
+            @if ($schoolSettings->publicBoardEnabled())
+                <a href="{{ route('board') }}" class="link-quiet" target="_blank" rel="noopener"><x-icon name="monitor" :size="16" /> Halaman publik</a>
+            @endif
+        </p>
     </div>
     @include('partials.type-tabs')
 </div>

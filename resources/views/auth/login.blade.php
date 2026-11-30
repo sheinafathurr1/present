@@ -31,5 +31,8 @@
     </form>
 
     <p class="hint login__hint">Lupa kata sandi? Minta admin sekolah mengaturnya ulang.</p>
+    @if ($schoolSettings->publicBoardEnabled())
+        <p class="login__board"><a href="{{ route('board') }}" class="link-quiet"><x-icon name="users" :size="16" /> Lihat daftar hadir guru & staf hari ini</a></p>
+    @endif
 </div>
 @endsection

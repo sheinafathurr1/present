@@ -57,6 +57,12 @@ kehadirannya bisa dimatikan pilihannya.
   dibatalkan; yang sedang berlangsung bisa **diakhiri lebih awal** (mis. sudah sembuh).
 - Ganti kata sandi sendiri.
 
+**Halaman publik (tanpa login)**
+- **Daftar hadir hari ini** di alamat `/kehadiran`: logo & profil sekolah, tanggal dan jam,
+  lalu siapa yang **sudah hadir**, **belum hadir**, dan **izin/sakit/cuti/dinas luar**.
+  Cocok dipasang di TV ruang guru atau lobi: isinya diperbarui otomatis tiap menit tanpa
+  memuat ulang halaman. Bisa dimatikan, dan jam datang/pulang bisa disembunyikan.
+
 **Pemantauan (pimpinan & admin)**
 - **Kehadiran hari ini**: berapa yang sudah hadir, terlambat, izin/sakit/cuti/dinas luar,
   alpa, dan belum presensi; tren 7 hari sekolah terakhir; daftar semua orang dengan jam
@@ -79,7 +85,9 @@ kehadirannya bisa dimatikan pilihannya.
   username & kata sandi bisa dibuat otomatis, lalu **kartu akun** siap dicetak.
 - **Koreksi presensi** per orang per tanggal (mis. HP rusak, lupa presensi pulang, dinas
   mendadak) dengan alasan yang tercatat.
-- **Pengaturan**: nama sekolah, **titik lokasi** (tombol *Gunakan lokasi saya sekarang*),
+- **Profil sekolah**: logo, nama, slogan/visi, NPSN, kepala sekolah, alamat, telepon, email,
+  dan situs web, serta pengaturan halaman publik. Logo juga dipakai di halaman login dan menu aplikasi.
+- **Pengaturan**: **titik lokasi** (tombol *Gunakan lokasi saya sekarang*),
   radius, batas akurasi GPS, jam kerja guru & staf tendik, toleransi terlambat, jam buka
   presensi, hari sekolah, dan cuti bersama.
 - **Hari libur**: libur nasional & cuti bersama terisi otomatis, kalender setahun, dan
@@ -170,10 +178,11 @@ Di hosting, arahkan *document root* domain ke folder **`public`**.
    sekolah, ketuk **Gunakan lokasi saya sekarang**, tunggu akurasinya kecil, lalu simpan.
    (Bisa juga menyalin koordinat dari Google Maps.) Atur radius sesuai luas sekolah.
 2. **Pengaturan → Jam kerja & hari sekolah.**
-3. **Guru & Staf → Impor Excel** untuk membuat semua akun sekaligus (lihat di bawah), atau
+3. **Profil Sekolah**: unggah logo dan lengkapi profil (tampil di halaman publik).
+4. **Guru & Staf → Impor Excel** untuk membuat semua akun sekaligus (lihat di bawah), atau
    **Tambah** satu per satu. Tandai kepala sekolah, wakil, dan bendahara dengan peran
    **Pimpinan**. Berikan username & kata sandi secara pribadi.
-4. Minta setiap guru/staf membuka alamat aplikasi di HP, login, dan **mengizinkan akses lokasi**
+5. Minta setiap guru/staf membuka alamat aplikasi di HP, login, dan **mengizinkan akses lokasi**
    saat diminta browser. Sarankan menambahkannya ke layar utama (menu browser → *Tambahkan ke
    Layar utama*) agar mudah dibuka tiap hari.
 
@@ -231,11 +240,30 @@ Menu **Ekspor Data** (pimpinan & admin), atau tombol **Ekspor data** di halaman 
 
 Guru/staf bisa mengunduh riwayatnya sendiri dari **Riwayat Saya → Unduh riwayat**.
 
+### Halaman publik daftar hadir
+
+Alamat **`/kehadiran`** (mis. `https://presensi.sdncontoh01.sch.id/kehadiran`) bisa dibuka siapa
+saja tanpa login. Tautannya juga ada di halaman login dan di dashboard pimpinan.
+
+- Isinya: logo, nama, slogan, NPSN, dan kepala sekolah; tanggal & jam hari ini; jumlah dan daftar
+  guru/staf yang **sudah hadir** (jam datang, atau *Sudah pulang* dengan jam pulang), **belum hadir**,
+  **izin / tidak masuk** (izin, sakit, cuti, dinas luar, beserta tanggal selesainya), dan, setelah
+  penandaan alpa sore hari, yang **tidak hadir tanpa keterangan**. Kontak sekolah ada di bagian bawah.
+- Pada hari libur atau hari bukan sekolah, halaman hanya menampilkan keterangan liburnya.
+- **Privasi:** yang tampil hanya nama, jabatan, dan status hari ini. Alasan izin, lampiran, lokasi
+  GPS, dan keterangan *terlambat* tidak pernah ditampilkan (yang terlambat tetap tertulis *Hadir*).
+  Halaman ditandai agar tidak masuk mesin pencari.
+- Admin bisa **mematikan** halaman ini atau **menyembunyikan jam datang & pulang** di menu
+  **Profil Sekolah**.
+- Untuk TV: buka alamatnya di browser TV/mini PC dalam mode layar penuh. Halaman memperbarui
+  isinya tiap menit dan berganti tanggal sendiri tengah malam; di layar lebar, daftar terpanjang
+  dibagi dua kolom agar muat tanpa digulir.
+
 ### Data uji coba
 
 Selama `APP_ENV=local`, `composer run setup` dan `php artisan db:seed` juga mengisi
 **data uji coba lengkap**: 1 admin, kepala sekolah, wakil, bendahara, 9 guru, 3 staf tendik,
-dan 1 akun nonaktif; titik sekolah contoh; riwayat presensi sejak awal bulan lalu (hadir,
+dan 1 akun nonaktif; titik sekolah & profil sekolah contoh; riwayat presensi sejak awal bulan lalu (hadir,
 terlambat, pulang awal, lupa pulang, alpa); pengajuan sakit/izin/cuti/dinas luar; dan
 presensi hari ini sesuai jam saat seeder dijalankan.
 
@@ -298,6 +326,9 @@ php artisan presensi:tandai-alpa --tanggal=2026-11-18
   masuk dan pulang. Pimpinan dan admin melihat **jarak & akurasinya** (bukan peta).
 - Lampiran izin disimpan di folder privat server (`storage/app/private`) dan hanya bisa
   dibuka oleh pemiliknya, pimpinan, dan admin.
+- **Halaman publik** (`/kehadiran`) menampilkan nama, jabatan, dan status hari ini setiap
+  guru/staf kepada siapa saja yang membuka alamatnya. Matikan di **Profil Sekolah** bila sekolah
+  tidak menginginkannya.
 - Informasikan hal ini kepada guru & staf sebelum aplikasi dipakai.
 
 **Keterbatasan GPS.** Lokasi dari browser bisa dipalsukan dengan aplikasi "fake GPS" di
@@ -333,10 +364,13 @@ Struktur penting:
 | `app/Support/Geo.php` | Perhitungan jarak (haversine) |
 | `app/Support/DailySummary.php`, `MonthlyReport.php` | Ringkasan hari ini & rekap bulanan |
 | `app/Services/NationalHolidaySync.php` | Pengambilan libur nasional |
+| `app/Http/Controllers/PublicBoardController.php` | Halaman publik daftar hadir hari ini & logo sekolah |
+| `app/Http/Controllers/SchoolProfileController.php` | Profil & logo sekolah, pengaturan halaman publik |
 | `app/Services/EmployeeImporter.php` | Membaca, memeriksa, dan menyimpan impor guru & staf (Excel/CSV) |
 | `contoh-impor/` | File contoh untuk mencoba impor (dicek oleh `tests/Feature/ImportSampleFilesTest.php`) |
 | `app/Services/AttendanceExporter.php` | Ekspor presensi per orang / semua orang untuk rentang tanggal |
 | `public/js/presence.js` | Pembacaan lokasi GPS & tombol presensi di HP |
+| `public/js/board.js` | Jam & pembaruan otomatis halaman publik |
 | `public/js/app.js`, `public/css/app.css` | Skrip & tampilan umum |
 
 ## Sebelum dipakai di sekolah
@@ -348,4 +382,5 @@ Struktur penting:
 - Ganti kata sandi admin.
 - Jalankan `php artisan config:cache` dan `php artisan route:cache` setelah mengubah `.env`.
 - Pasang cron scheduler.
-- Cadangkan database secara rutin (mis. ekspor mingguan dari panel hosting).
+- Cadangkan database secara rutin (mis. ekspor mingguan dari panel hosting), juga folder
+  `storage/app/private` (lampiran izin & logo sekolah).

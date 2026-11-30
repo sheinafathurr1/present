@@ -23,7 +23,7 @@ use Illuminate\Database\Seeder;
  * Isi:
  *  - Admin (operator), kepala sekolah, wakil, bendahara, 9 guru, 3 staf tendik,
  *    dan 1 akun nonaktif. Semua berkata sandi "password".
- *  - Titik sekolah contoh (Jakarta Pusat) dengan radius 100 m.
+ *  - Titik sekolah contoh (Jakarta Pusat) dengan radius 100 m, dan profil sekolah fiktif.
  *  - Riwayat presensi GPS sejak awal bulan lalu: hadir, terlambat, pulang awal,
  *    lupa presensi pulang, dan alpa — dibuat lewat aturan presensi yang sebenarnya.
  *  - Pengajuan sakit, izin, cuti, dan dinas luar (termasuk hari ini & yang akan datang).
@@ -90,6 +90,12 @@ class DemoSeeder extends Seeder
                 'school_lat' => self::SCHOOL_LAT,
                 'school_lng' => self::SCHOOL_LNG,
                 'radius_m' => 100,
+                // Profil fiktif untuk halaman publik (/kehadiran).
+                'school_tagline' => 'Sekolah ramah anak, disiplin, dan berprestasi',
+                'principal_name' => 'Drs. Bambang Supriyadi, M.Pd.',
+                'school_address' => 'Jl. Pendidikan No. 1, Kel. Contoh, Kec. Contoh, Jakarta Pusat',
+                'school_phone' => '(021) 555-0101',
+                'school_email' => 'sdncontoh01@example.com',
             ]);
         }
 

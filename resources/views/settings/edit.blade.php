@@ -7,17 +7,13 @@
     <div>
         <h1>Pengaturan sekolah</h1>
         <p class="lead">Berlaku untuk semua guru & staf, kecuali yang diberi jam kerja khusus.</p>
+        <p class="hint page-head__note">Nama, logo, dan profil sekolah diatur di <a href="{{ route('school.edit') }}">Profil Sekolah</a>.</p>
     </div>
 </div>
 
 <form method="POST" action="{{ route('settings.update') }}" class="form-layout" novalidate>
     @csrf
     @method('PUT')
-
-    <section class="card">
-        <h2 class="card__title">Identitas</h2>
-        <x-input name="school_name" label="Nama sekolah" :value="$settings->schoolName()" required />
-    </section>
 
     <section class="card" id="lokasi" aria-labelledby="judul-lokasi">
         <h2 id="judul-lokasi" class="card__title"><x-icon name="pin" /> Lokasi presensi</h2>
