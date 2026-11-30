@@ -171,6 +171,17 @@ class PublicBoardTest extends TestCase
             ->assertSee('<span class="hitung hitung--hadir">0 dari 6</span>', false);
     }
 
+    public function test_https_and_visitor_ip_are_read_from_the_hosting_proxy(): void
+    {
+        $headers = ['X-Forwarded-Proto' => 'https', 'X-Forwarded-Port' => '443', 'X-Forwarded-For' => '203.0.113.9'];
+
+        $this->get('/kehadiran', $headers)->assertOk()
+            ->assertSee('href="https://localhost/css/board.css', false);
+
+        // Batas permintaan dihitung per pengunjung, bukan per proxy.
+        $this->assertSame('203.0.113.9', request()->ip());
+    }
+
     public function test_long_lists_get_compact_rows_and_auto_scroll_controls(): void
     {
         User::factory()->count(20)->create();

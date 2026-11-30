@@ -112,6 +112,9 @@ ADMIN_PASSWORD=                    # kosongkan: dibuatkan acak dan ditampilkan s
 
 Simpan di `nano` dengan **Ctrl+O**, **Enter**, lalu keluar dengan **Ctrl+X**.
 
+> Setelah langkah berikut, **jangan menyalin ulang** `.env.example` ke `.env`: kunci aplikasi
+> (`APP_KEY`) dan isian lain akan hilang. Ubah `.env` dengan `nano .env` saja.
+
 Buat kunci aplikasi, tabel database, libur nasional, dan akun admin:
 
 ```bash
@@ -233,6 +236,8 @@ jalankan dengan `PHP_BIN=/opt/alt/php83/usr/bin/php bash scripts/perbarui-server
 
 | Gejala | Yang dicek |
 |---|---|
+| `No application encryption key has been specified` | `APP_KEY` di `.env` kosong (biasanya `.env` tertimpa ulang dari `.env.example`). Jalankan `php artisan key:generate --force`, periksa lagi `APP_ENV=production` dan `APP_DEBUG=false`, lalu `php artisan config:clear && php artisan optimize`. |
+| Halaman galat panjang berisi *Stack Trace* tampil ke pengunjung | `APP_DEBUG` masih `true`. Ubah ke `false`, lalu `php artisan optimize`. |
 | `Access denied for user` saat migrate | `DB_HOST=localhost` (bukan `127.0.0.1`), kata sandi benar & diberi petik tunggal bila ada simbol; lihat langkah 3. |
 | **500 Server Error** | Baca galatnya: `tail -n 40 ~/presensi-app/storage/logs/laravel.log`. Paling sering isian database di `.env` salah. |
 | Sudah mengubah `.env` tapi tidak berpengaruh | Jalankan `php artisan optimize` lagi (pengaturan ikut tersimpan di cache). |
