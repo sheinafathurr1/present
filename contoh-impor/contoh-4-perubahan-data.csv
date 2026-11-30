@@ -1,0 +1,7 @@
+﻿nama;username;jabatan;nip;no_hp;wajib_presensi;jam_masuk;jam_pulang;catatan (kolom ini diabaikan saat impor)
+Fitri Handayani, S.Pd.;fitri.handayani;Guru Kelas 2A;;;;;;Pindah mengajar ke kelas 2A. Dicocokkan lewat username.
+Rahmat Hidayat, S.Pd.;;;199203112025211003;;;;;Diangkat PPPK, NIP diisi. Dicocokkan lewat nama (belum punya NIP).
+Dedi Kurniawan, S.Pd.SD;;;198511302010011012;081290001234;;;;Ganti nomor HP. Dicocokkan lewat NIP.
+Novita Rahayu, S.Pd.;;;;;;07:00;12:00;Mengajar paruh waktu: jam kerja khusus 07:00-12:00.
+Bayu Saputra;;;;;ya;;;Mulai semester ini wajib presensi.
+Hana Safitri, S.Pd.;;Guru Kelas 1A;;085677889900;;;;Guru baru: akunnya dibuat, username & kata sandi otomatis.

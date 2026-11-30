@@ -199,11 +199,19 @@ Catatan:
   `nip`, `no_hp`, `peran` (pegawai/pimpinan/admin), `wajib_presensi` (ya/tidak), `jam_masuk`,
   `jam_pulang`. Nama lain yang umum juga dikenali (mis. "Nama Lengkap", "HP", "Jenis PTK"),
   dan baris judul tidak harus di baris pertama — **file ekspor Dapodik** bisa langsung dipakai.
+  Bila ada beberapa kolom untuk data yang sama (mis. *Telepon* dan *HP*), kolom HP diutamakan;
+  bila kosong, kolom lainnya yang dipakai.
 - Akun dicocokkan lewat username, lalu NIP, lalu nama yang sama persis. Mengimpor ulang file
   yang sama **memperbarui** akun tersebut, bukan membuat akun ganda. Sel kosong tidak menghapus data.
 - **NIP 18 digit** harus berformat Teks di Excel. Template sudah menyiapkannya; bila NIP terlanjur
   berformat Angka (tampil seperti `1,98E+17`), digit terakhirnya sudah berubah dan baris itu ditolak.
 - Format `.xls` lama: buka di Excel lalu simpan sebagai *Excel Workbook (.xlsx)*.
+
+**Mencoba dulu dengan data contoh:** folder [`contoh-impor/`](contoh-impor/) berisi file contoh
+(data fiktif): template Excel & CSV yang sudah diisi 19 guru/staf, tiruan file Dapodik, file
+perubahan data, dan file yang sengaja berisi kesalahan. Penjelasannya ada di
+[`contoh-impor/README.md`](contoh-impor/README.md). Jangan mengimpornya di server sekolah yang
+sudah dipakai.
 
 ### Ekspor data presensi
 
@@ -326,6 +334,7 @@ Struktur penting:
 | `app/Support/DailySummary.php`, `MonthlyReport.php` | Ringkasan hari ini & rekap bulanan |
 | `app/Services/NationalHolidaySync.php` | Pengambilan libur nasional |
 | `app/Services/EmployeeImporter.php` | Membaca, memeriksa, dan menyimpan impor guru & staf (Excel/CSV) |
+| `contoh-impor/` | File contoh untuk mencoba impor (dicek oleh `tests/Feature/ImportSampleFilesTest.php`) |
 | `app/Services/AttendanceExporter.php` | Ekspor presensi per orang / semua orang untuk rentang tanggal |
 | `public/js/presence.js` | Pembacaan lokasi GPS & tombol presensi di HP |
 | `public/js/app.js`, `public/css/app.css` | Skrip & tampilan umum |

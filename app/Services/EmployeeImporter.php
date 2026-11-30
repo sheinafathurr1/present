@@ -32,6 +32,7 @@ class EmployeeImporter
 
     /**
      * Kolom yang dikenali: kunci => [judul di template, keterangan, nama lain, petunjuk singkat, contoh].
+     * Urutan nama lain = urutan prioritas bila file punya beberapa kolom serupa (mis. HP & Telepon).
      */
     public const COLUMNS = [
         'name' => ['nama', 'Wajib. Nama lengkap beserta gelar.', ['nama lengkap', 'nama pegawai', 'nama ptk', 'nama guru'],
@@ -46,7 +47,7 @@ class EmployeeImporter
             'Mis. Guru Kelas 3, Staf Tata Usaha', 'Guru Kelas 1'],
         'nip' => ['nip', 'Opsional. Ketik sebagai teks agar 18 digitnya tidak berubah.', ['no nip', 'nomor nip'],
             'Boleh kosong. 18 digit tanpa spasi', '198001012005012001'],
-        'phone' => ['no_hp', 'Opsional, mis. 081234567890.', ['hp', 'no hp', 'nomor hp', 'telepon', 'no telepon', 'no telp', 'nomor telepon', 'whatsapp', 'wa', 'no wa'],
+        'phone' => ['no_hp', 'Opsional, mis. 081234567890.', ['hp', 'no hp', 'nomor hp', 'whatsapp', 'wa', 'no wa', 'telepon', 'no telepon', 'no telp', 'nomor telepon'],
             'Boleh kosong. Diawali 08', '081234567890'],
         'role' => ['peran', 'pegawai (bawaan), pimpinan (kepala sekolah, wakil, bendahara), atau admin.', ['role', 'hak akses'],
             'Isi: pegawai, pimpinan, atau admin. Kosong = pegawai', 'pegawai'],
@@ -99,12 +100,19 @@ class EmployeeImporter
                 continue;
             }
 
+            // Bila ada beberapa kolom untuk data yang sama, pakai yang terisi menurut prioritas.
             $values = [];
-            foreach ($map as $key => $index) {
-                $values[$key] = $cells[$index] ?? null;
+            foreach ($map as $key => $indexes) {
+                $values[$key] = null;
+                foreach ($indexes as $index) {
+                    if (! self::isBlank($cells[$index] ?? null)) {
+                        $values[$key] = $cells[$index];
+                        break;
+                    }
+                }
             }
 
-            if (collect($values)->every(fn ($value) => $value === null || (is_string($value) && trim($value) === ''))) {
+            if (collect($values)->every(fn ($value) => self::isBlank($value))) {
                 continue; // baris kosong
             }
 
@@ -189,32 +197,38 @@ class EmployeeImporter
         return $lines;
     }
 
-    /** @return array<string, int> kunci kolom => indeks sel */
+    /** @return array<string, list<int>> kunci kolom => indeks sel, urut dari yang paling diutamakan */
     private function mapHeader(array $cells): array
     {
-        $lookup = [];
+        $lookup = []; // judul => [kunci, prioritas]
         foreach (self::COLUMNS as $key => [$title, , $aliases]) {
-            foreach ([$title, ...$aliases] as $name) {
-                $lookup[self::normalizeHeader($name)] = $key;
+            foreach ([$title, ...$aliases] as $priority => $name) {
+                $lookup[self::normalizeHeader($name)] ??= [$key, $priority];
             }
+        }
+
+        $found = [];
+        foreach ($cells as $index => $cell) {
+            if (! is_string($cell) || ! isset($lookup[self::normalizeHeader($cell)])) {
+                continue;
+            }
+            [$key, $priority] = $lookup[self::normalizeHeader($cell)];
+            $found[$key][] = [$priority, $index];
         }
 
         $map = [];
-        foreach ($cells as $index => $cell) {
-            if (! is_string($cell)) {
-                continue;
-            }
-            $key = $lookup[self::normalizeHeader($cell)] ?? null;
-            if ($key !== null && ! isset($map[$key])) {
-                $map[$key] = $index;
-            }
+        foreach ($found as $key => $candidates) {
+            sort($candidates); // prioritas, lalu posisi kolom
+            $map[$key] = array_column($candidates, 1);
         }
 
         // Ekspor Dapodik: "Jenis PTK" sekaligus menjadi jabatan bila tidak ada kolom jabatan.
-        if (! isset($map['position']) && isset($map['employee_type'])) {
-            $header = self::normalizeHeader((string) $cells[$map['employee_type']]);
-            if ($header === 'jenis ptk') {
-                $map['position'] = $map['employee_type'];
+        if (! isset($map['position'])) {
+            foreach ($map['employee_type'] ?? [] as $index) {
+                if (self::normalizeHeader((string) $cells[$index]) === 'jenis ptk') {
+                    $map['position'] = [$index];
+                    break;
+                }
             }
         }
 
@@ -460,6 +474,11 @@ class EmployeeImporter
     }
 
     /* ---------- Pembantu ---------- */
+
+    private static function isBlank(mixed $value): bool
+    {
+        return $value === null || (is_string($value) && trim($value) === '');
+    }
 
     private static function text(mixed $value, bool $collapse = false): ?string
     {
