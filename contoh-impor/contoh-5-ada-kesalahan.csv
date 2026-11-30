@@ -1,0 +1,13 @@
+﻿nama;username;kata_sandi;jenis;jabatan;nip;no_hp;peran;wajib_presensi;jam_masuk;jam_pulang;catatan (kolom ini diabaikan saat impor)
+Lukman Hakim, S.Pd.;;;guru;Guru Kelas 2A;;081211110001;;;;;BENAR. Tetap belum disimpan selama masih ada baris lain yang salah.
+;;;guru;Guru Kelas 3A;;081211110002;;;;;SALAH: nama kosong.
+Sari Wulandari, S.Pd.;;;guru;Guru Kelas 4A;1,98805E+17;;;;;;SALAH: NIP diketik di sel berformat Angka sehingga digitnya berubah.
+Budi Santoso;budi santoso;;tendik;Staf Tata Usaha;;;;;;;SALAH: username memakai spasi.
+Rudi Hermawan, S.Pd.;;12345;guru;Guru PJOK;;;;;;;SALAH: kata sandi kurang dari 8 karakter.
+Wahyu Hidayat, S.Pd.;;;guru;Guru Kelas 5A;;;kepsek;;;;SALAH: peran harus pegawai, pimpinan, atau admin.
+Teguh Prakoso;;;tendik;Penjaga Sekolah;;;;kadang;;;SALAH: wajib_presensi harus ya atau tidak.
+Asep Saepudin;;;tendik;Petugas Keamanan;;;;;jam 7;;SALAH: jam masuk tidak berformat jam (seharusnya 07:00).
+Eli Nurhayati;;;tendik;Petugas Kebersihan;;;;;15:00;07:00;SALAH: jam pulang sebelum jam masuk.
+Maya Sari, S.Pd.;;;guru;Guru Kelas 6A;;0812-3456-789O;;;;;SALAH: nomor HP berisi huruf O (bukan angka 0).
+Rina Wati;rina.w;;tendik;Staf Tata Usaha;;;;;;;BENAR.
+Rina Wijaya, S.Pd.;rina.w;;guru;Guru Kelas 1A;;;;;;;SALAH: username sama dengan baris di atasnya.

@@ -1,0 +1,23 @@
+﻿"CARA MENGISI: satu baris untuk setiap guru/staf, mulai tepat di bawah baris judul kolom (baris biru). Jangan mengubah judul kolom."
+"Hanya kolom ""nama"" yang wajib. Username & kata sandi yang kosong dibuat otomatis dan ditampilkan setelah impor. Baris petunjuk ini boleh dibiarkan. Untuk NIP 18 digit lebih aman memakai template Excel; bila mengisi CSV ini di Excel, ubah format kolom nip & no_hp menjadi Teks sebelum mengetik."
+"WAJIB diisi. Nama lengkap + gelar";"Boleh kosong (dibuat otomatis). Huruf kecil, tanpa spasi";"Boleh kosong (dibuat otomatis). Min. 8 karakter";"Isi: guru atau tendik";"Mis. Guru Kelas 3, Staf Tata Usaha";"Boleh kosong. 18 digit tanpa spasi";"Boleh kosong. Diawali 08";"Isi: pegawai, pimpinan, atau admin. Kosong = pegawai";"Isi: ya atau tidak. Kosong = ya";"Boleh kosong (jadwal umum). Mis. 07:30";"Boleh kosong. Isi bersama jam_masuk"
+nama;username;kata_sandi;jenis;jabatan;nip;no_hp;peran;wajib_presensi;jam_masuk;jam_pulang
+Dra. Endang Sulistyowati, M.Pd.;bu.endang;;guru;Koordinator Kurikulum;196904121994032005;081322114455;pimpinan;ya;;
+Andi Pratama, S.Pd.;andi.pratama;;guru;Guru Kelas 1B;198806142019031007;081234560101;;;;
+Fitri Handayani, S.Pd.;;;;Guru Kelas 2B;199002202022212005;085712340202;;;;
+Rahmat Hidayat, S.Pd.;;;guru;Guru Kelas 3B;;081398760303;;;;
+Wulan Septiani, S.Pd.;;;;Guru Kelas 4B;199109092023212011;089612340404;;;;
+Dedi Kurniawan, S.Pd.SD;;;guru;Guru Kelas 5B;198511302010011012;0812-7788-0505;;;;
+Rini Susanti, S.Pd.;;;guru;Guru Kelas 6B;198703252011012009;081377880606;;;;
+Muhammad Rizki, S.Pd.I.;;;guru;Guru Pendidikan Agama Islam;;085266770707;;;;
+Yohana Simanjuntak, S.Th.;;;guru;Guru Pendidikan Agama Kristen;;081265430808;;;;
+Ikhsan Maulana, S.Pd.;;;guru;Guru PJOK;199305172022211004;082145670909;;;;
+Novita Rahayu, S.Pd.;;;guru;Guru Bahasa Inggris;;087812341010;;;;
+Putri Ayu Lestari, S.Sn.;;;;Guru Seni Budaya;;;;;;
+Desi Ratnasari, S.Pd.;;;guru;Guru Pendamping Khusus;;081311223344;;;;
+Fajar Nugroho, S.Kom.;operator.fajar;;tendik;Operator Sekolah;;081299001122;admin;ya;;
+Siti Rohmah;;;tendik;Staf Tata Usaha;197909172007012014;081344556677;;;;
+Kartika Dewi, A.Md.;;Perpus2026;tendik;Pengelola Perpustakaan;;085799887766;;;;
+Ujang Suryana;;;tendik;Petugas Keamanan (Satpam);;081388990011;;;06:00;14:00
+Darsono;;;;Petugas Kebersihan;;;;;06:30;14:30
+Bayu Saputra;;;tendik;Pelatih Pramuka;;085611223344;;tidak;;

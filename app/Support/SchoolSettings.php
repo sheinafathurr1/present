@@ -2,10 +2,12 @@
 
 namespace App\Support;
 
+use App\Enums\EmployeeType;
 use App\Models\Holiday;
-use App\Models\SchoolClass;
 use App\Models\Setting;
+use App\Models\User;
 use Carbon\CarbonInterface;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * Pengaturan sekolah yang bisa diubah admin lewat dashboard.
@@ -18,6 +20,12 @@ class SchoolSettings
 {
     /** @var array<string, mixed>|null */
     private ?array $values = null;
+
+    /** @var array<string, bool> */
+    private array $holidayCache = [];
+
+    /** Lokasi logo yang sudah diperiksa (false = belum diperiksa). */
+    private string|false|null $logo = false;
 
     /** @return array<string, mixed> */
     public function all(): array
@@ -46,6 +54,8 @@ class SchoolSettings
         }
 
         $this->values = null;
+        $this->holidayCache = [];
+        $this->logo = false;
     }
 
     public function schoolName(): string
@@ -53,23 +63,112 @@ class SchoolSettings
         return (string) $this->get('school_name', config('app.name'));
     }
 
-    /** Batas jam masuk (HH:MM). Tap setelah menit ini dianggap terlambat. */
-    public function lateAfter(?SchoolClass $class = null): string
+    /* ---------- Profil sekolah & halaman publik ---------- */
+
+    /** Isian profil yang boleh kosong (diubah di menu Profil Sekolah). */
+    public const PROFILE_FIELDS = ['school_tagline', 'school_npsn', 'principal_name', 'school_address', 'school_phone', 'school_email', 'school_website'];
+
+    /** Satu isian profil, atau null bila kosong. */
+    public function profile(string $key): ?string
     {
-        return $class?->late_after ?: (string) $this->get('late_after', '07:15');
+        $value = $this->get($key);
+
+        return is_string($value) && trim($value) !== '' ? trim($value) : null;
     }
 
-    /** Mulai jam berapa tap kedua dihitung sebagai presensi pulang (HH:MM). */
-    public function checkOutStart(?SchoolClass $class = null): string
+    /** Lokasi file logo di disk privat, bila ada dan filenya masih tersedia. */
+    public function logoPath(): ?string
     {
-        return $class?->check_out_start ?: (string) $this->get('check_out_start', '12:00');
+        if ($this->logo === false) {
+            $path = $this->profile('school_logo');
+            $this->logo = $path !== null && Storage::disk('local')->exists($path) ? $path : null;
+        }
+
+        return $this->logo;
     }
 
-    /** Jeda minimal (detik) agar kartu yang tertempel dua kali tidak dihitung ganda. */
-    public function cooldownSeconds(): int
+    public function hasLogo(): bool
     {
-        return max(0, (int) $this->get('tap_cooldown_seconds', 60));
+        return $this->logoPath() !== null;
     }
+
+    /** Alamat logo. Nama filenya acak, jadi ikut berganti saat logo diganti (aman di-cache browser). */
+    public function logoUrl(): ?string
+    {
+        $path = $this->logoPath();
+
+        return $path === null ? null : route('school.logo', ['v' => pathinfo($path, PATHINFO_FILENAME)]);
+    }
+
+    public function publicBoardEnabled(): bool
+    {
+        return (bool) $this->get('public_board', true);
+    }
+
+    public function publicBoardShowsTimes(): bool
+    {
+        return (bool) $this->get('public_board_times', true);
+    }
+
+    /* ---------- Lokasi ---------- */
+
+    public function hasLocation(): bool
+    {
+        return is_numeric($this->get('school_lat')) && is_numeric($this->get('school_lng'));
+    }
+
+    public function schoolLat(): ?float
+    {
+        return $this->hasLocation() ? (float) $this->get('school_lat') : null;
+    }
+
+    public function schoolLng(): ?float
+    {
+        return $this->hasLocation() ? (float) $this->get('school_lng') : null;
+    }
+
+    /** Radius area presensi dari titik sekolah (meter). */
+    public function radius(): int
+    {
+        return max(10, (int) $this->get('radius_m', 100));
+    }
+
+    /** Akurasi GPS terburuk yang masih diterima (meter). */
+    public function maxAccuracy(): int
+    {
+        return max(10, (int) $this->get('max_accuracy_m', 100));
+    }
+
+    /* ---------- Jam kerja ---------- */
+
+    /** Jam masuk (HH:MM) untuk orang ini: jadwal pribadinya, atau jadwal guru/tendik. */
+    public function workStartFor(User $user): string
+    {
+        return $user->work_start ?: (string) $this->get($this->typeKey($user).'_start', '07:00');
+    }
+
+    /** Jam pulang (HH:MM) untuk orang ini. */
+    public function workEndFor(User $user): string
+    {
+        return $user->work_end ?: (string) $this->get($this->typeKey($user).'_end', '13:00');
+    }
+
+    public function lateTolerance(): int
+    {
+        return max(0, (int) $this->get('late_tolerance_minutes', 15));
+    }
+
+    public function checkInOpens(): string
+    {
+        return (string) $this->get('check_in_opens', '05:00');
+    }
+
+    private function typeKey(User $user): string
+    {
+        return ($user->employee_type ?? EmployeeType::Guru)->value;
+    }
+
+    /* ---------- Hari sekolah ---------- */
 
     /** @return list<int> Hari sekolah, format ISO (1 = Senin ... 7 = Minggu). */
     public function schoolDays(): array
@@ -77,10 +176,27 @@ class SchoolSettings
         return array_values(array_map('intval', (array) $this->get('school_days', [1, 2, 3, 4, 5, 6])));
     }
 
+    /** Apakah cuti bersama dihitung sebagai hari libur sekolah. */
+    public function jointHolidaysAreOff(): bool
+    {
+        return (bool) $this->get('joint_holidays_off', true);
+    }
+
+    /** Lupakan hasil pengecekan hari libur (dipanggil saat data libur berubah). */
+    public function flushHolidayCache(): void
+    {
+        $this->holidayCache = [];
+    }
+
     /** Hari sekolah = termasuk hari aktif dan bukan hari libur. */
     public function isSchoolDay(CarbonInterface $date): bool
     {
-        return in_array($date->dayOfWeekIso, $this->schoolDays(), true)
-            && ! Holiday::isHoliday($date->toDateString());
+        if (! in_array($date->dayOfWeekIso, $this->schoolDays(), true)) {
+            return false;
+        }
+
+        $key = $date->toDateString();
+
+        return ! ($this->holidayCache[$key] ??= Holiday::isHoliday($key));
     }
 }
