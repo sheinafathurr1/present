@@ -58,21 +58,28 @@
         <p class="hint">Jam khusus per orang (mis. guru yang mengajar siang) diatur di data guru & staf.</p>
     </section>
 
-    <section class="card">
-        <fieldset class="day-picker">
-            <legend><h2 class="card__title">Hari sekolah</h2></legend>
-            <p class="hint">Hanya pada hari ini guru & staf perlu presensi dan bisa dicatat Alpa. Tanggal merah diatur di menu Hari Libur.</p>
-            @php $selectedDays = old('school_days', $settings->schoolDays()); @endphp
-            <div class="day-picker__options">
-                @foreach ($days as $number => $label)
-                    <label class="check check--pill">
-                        <input type="checkbox" name="school_days[]" value="{{ $number }}" @checked(in_array($number, array_map('intval', (array) $selectedDays), true))>
-                        <span>{{ $label }}</span>
-                    </label>
-                @endforeach
-            </div>
-            @error('school_days')<p class="error"><x-icon name="alert" :size="16" /> {{ $message }}</p>@enderror
-        </fieldset>
+    <section class="card" aria-labelledby="judul-hari">
+        <h2 id="judul-hari" class="card__title"><x-icon name="calendar" /> Hari kerja</h2>
+        <p class="hint card__intro">Hanya pada hari kerjanya guru & staf perlu presensi dan bisa dicatat Alpa. Guru dan tenaga kependidikan
+            boleh berbeda, misalnya tendik tetap masuk hari Sabtu sedangkan guru libur. Tanggal merah diatur di menu Hari Libur.</p>
+        @foreach (\App\Enums\EmployeeType::cases() as $employeeType)
+            @php
+                $field = 'school_days_'.$employeeType->value;
+                $selectedDays = array_map('intval', (array) old($field, $settings->schoolDays($employeeType)));
+            @endphp
+            <fieldset class="day-picker">
+                <legend>{{ $employeeType === \App\Enums\EmployeeType::Guru ? 'Guru' : 'Tenaga kependidikan (staf tendik)' }}</legend>
+                <div class="day-picker__options">
+                    @foreach ($days as $number => $label)
+                        <label class="check check--pill">
+                            <input type="checkbox" name="{{ $field }}[]" value="{{ $number }}" @checked(in_array($number, $selectedDays, true))>
+                            <span>{{ $label }}</span>
+                        </label>
+                    @endforeach
+                </div>
+                @error($field)<p class="error"><x-icon name="alert" :size="16" /> {{ $message }}</p>@enderror
+            </fieldset>
+        @endforeach
 
         <label class="check check--lg">
             <input type="hidden" name="joint_holidays_off" value="0">

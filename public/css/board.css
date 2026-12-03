@@ -144,6 +144,7 @@
 .sapa { max-width: 70ch; margin: .8rem auto 0; font-size: 1.05rem; line-height: 1.55; text-align: center; text-wrap: balance; }
 .sapa strong { font-family: var(--serif); font-size: 1.12em; font-style: italic; font-weight: 600; }
 .hitung { font-weight: 800; font-variant-numeric: tabular-nums; }
+.sapa__catatan { display: block; margin-top: .15rem; font-size: .9em; font-style: italic; color: var(--tinta-2); }
 .hitung--hadir { color: var(--cap-hadir); }
 .hitung--terlambat { color: var(--cap-terlambat); }
 

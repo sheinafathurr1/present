@@ -19,8 +19,8 @@ class MonthlyReport
      * @param  Collection<int, User>|null  $users  bawaan: semua yang wajib presensi
      * @return array{
      *     month: CarbonImmutable,
-     *     days: list<array{date: string, day: int, weekday: string, school: bool, holiday: ?string, today: bool, future: bool}>,
-     *     rows: list<array{user: User, cells: array<string, ?Attendance>, totals: array<string, int>, missing: int, late_minutes: int, early_count: int, school_days: int, percentage: int}>,
+     *     days: list<array{date: string, day: int, weekday: string, school: bool, school_for: array<string, bool>, holiday: ?string, today: bool, future: bool}>,
+     *     rows: list<array{user: User, cells: array<string, ?Attendance>, school: array<string, bool>, totals: array<string, int>, missing: int, late_minutes: int, early_count: int, school_days: int, percentage: int}>,
      *     school_day_count: int,
      *     totals: array<string, int>,
      * }
@@ -47,7 +47,11 @@ class MonthlyReport
         $today = CarbonImmutable::today();
 
         $holidays = Holiday::off()->whereBetween('date', [$start->toDateString(), $end->toDateString()])->pluck('name', 'date');
-        $schoolDays = $settings->schoolDays();
+        // Hari kerja per jenis (mis. tendik juga Sabtu): "school" = sekolah buka untuk salah satu.
+        $workDays = [];
+        foreach (EmployeeType::cases() as $employeeType) {
+            $workDays[$employeeType->value] = $settings->schoolDays($employeeType);
+        }
 
         $days = [];
         for ($date = $start; $date->lte($end); $date = $date->addDay()) {
@@ -57,11 +61,12 @@ class MonthlyReport
                 'day' => $date->day,
                 'weekday' => $date->translatedFormat('D'),
                 'label' => $date->translatedFormat('l, d F Y'),
-                'school' => in_array($date->dayOfWeekIso, $schoolDays, true) && ! isset($holidays[$key]),
+                'school_for' => array_map(fn (array $weekdays) => in_array($date->dayOfWeekIso, $weekdays, true) && ! isset($holidays[$key]), $workDays),
                 'holiday' => $holidays[$key] ?? null,
                 'today' => $date->isSameDay($today),
                 'future' => $date->gt($today),
             ];
+            $days[array_key_last($days)]['school'] = in_array(true, $days[array_key_last($days)]['school_for'], true);
         }
 
         $attendances = Attendance::whereIn('user_id', $users->pluck('id'))
@@ -72,33 +77,40 @@ class MonthlyReport
 
         $statusKeys = array_map(fn (AttendanceStatus $status) => $status->value, AttendanceStatus::cases());
         $grand = array_fill_keys($statusKeys, 0);
-        $countable = array_filter($days, fn (array $day) => $day['school'] && ! $day['future']);
 
         $rows = [];
         foreach ($users as $user) {
             $byDate = ($attendances[$user->id] ?? collect())->keyBy('date');
             $totals = array_fill_keys($statusKeys, 0);
             $cells = [];
+            $school = [];
             $missing = 0;
+            $schoolDaysSoFar = 0;
 
             foreach ($days as $day) {
                 $attendance = $byDate[$day['date']] ?? null;
                 $cells[$day['date']] = $attendance;
+                // Hari sekolah menurut jenis orang ini (mis. Sabtu bukan hari kerja guru).
+                $school[$day['date']] = $isSchool = $day['school_for'][$user->employee_type->value] ?? $day['school'];
+
+                if ($isSchool && ! $day['future']) {
+                    $schoolDaysSoFar++;
+                }
 
                 if ($attendance) {
                     $totals[$attendance->status->value]++;
                     $grand[$attendance->status->value]++;
-                } elseif ($day['school'] && ! $day['future'] && ! $day['today']) {
+                } elseif ($isSchool && ! $day['future'] && ! $day['today']) {
                     $missing++;
                 }
             }
 
             $present = $totals['hadir'] + $totals['terlambat'];
-            $schoolDaysSoFar = count($countable);
 
             $rows[] = [
                 'user' => $user,
                 'cells' => $cells,
+                'school' => $school,
                 'totals' => $totals,
                 'missing' => $missing,
                 'late_minutes' => (int) $byDate->sum('late_minutes'),
@@ -113,6 +125,10 @@ class MonthlyReport
             'days' => $days,
             'rows' => $rows,
             'school_day_count' => count(array_filter($days, fn (array $day) => $day['school'])),
+            'school_day_count_by_type' => array_map(
+                fn (string $type) => count(array_filter($days, fn (array $day) => $day['school_for'][$type])),
+                array_combine(array_keys($workDays), array_keys($workDays)),
+            ),
             'totals' => $grand,
         ];
     }

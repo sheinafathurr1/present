@@ -32,7 +32,8 @@ class ExportTest extends TestCase
 
         // Rabu 11 November 2026 pukul 09.00. Rentang uji: Senin 2 – Rabu 11 November.
         $this->travelTo(now()->setDate(2026, 11, 11)->setTime(9, 0));
-        $this->setUpSchool();
+        // Skenario tes ini: Sabtu hari kerja untuk semua (perbedaan guru/tendik diuji di WorkDaysTest).
+        $this->setUpSchool(['school_days_guru' => [1, 2, 3, 4, 5, 6]]);
         $this->kepsek = User::factory()->pimpinan()->create(['must_attend' => false]);
         $this->siti = User::factory()->create(['name' => 'Siti Aminah, S.Pd.', 'nip' => '198001012005012001', 'position' => 'Guru Kelas 1']);
 

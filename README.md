@@ -90,7 +90,8 @@ kehadirannya bisa dimatikan pilihannya.
   dan situs web, serta pengaturan halaman publik. Logo juga dipakai di halaman login dan menu aplikasi.
 - **Pengaturan**: **titik lokasi** (tombol *Gunakan lokasi saya sekarang*),
   radius, batas akurasi GPS, jam kerja guru & staf tendik, toleransi terlambat, jam buka
-  presensi, hari sekolah, dan cuti bersama.
+  presensi, **hari kerja guru dan tenaga kependidikan** (bisa berbeda; bawaannya guru Senin–Jumat,
+  tendik Senin–Sabtu), dan cuti bersama.
 - **Hari libur**: libur nasional & cuti bersama terisi otomatis, kalender setahun, dan
   libur sekolah tambahan.
 
@@ -104,8 +105,8 @@ kehadirannya bisa dimatikan pilihannya.
 | Menekan presensi masuk/pulang lagi | Ditolak: "Anda sudah presensi … pukul …" (satu kali masuk & satu kali pulang per hari) |
 | Di luar radius sekolah | Ditolak, dengan jarak HP ke sekolah |
 | Akurasi GPS lebih buruk dari batas | Ditolak, diminta menunggu/pindah ke tempat terbuka |
-| Hari libur / bukan hari sekolah | Tidak ada presensi |
-| Mengajukan izin/sakit/cuti/dinas luar | Langsung tercatat untuk tiap hari sekolah di rentangnya; hari yang sudah presensi masuk tidak diubah |
+| Hari libur / bukan hari kerja jenisnya (mis. guru hari Sabtu) | Tidak ada presensi, tidak ditandai Alpa, tidak dihitung di rekap |
+| Mengajukan izin/sakit/cuti/dinas luar | Langsung tercatat untuk tiap hari kerja orang itu di rentangnya; hari yang sudah presensi masuk tidak diubah |
 | Sedang izin tetapi ternyata masuk | Batalkan/akhiri pengajuan di menu Izin, lalu presensi seperti biasa |
 | Tidak presensi & tidak mengajukan apa pun | **Alpa** otomatis (bawaan pukul 16.00) |
 
@@ -187,7 +188,7 @@ bash scripts/perbarui-server.sh
 1. **Pengaturan → Lokasi presensi.** Buka halaman ini **dari HP** sambil berdiri di tengah
    sekolah, ketuk **Gunakan lokasi saya sekarang**, tunggu akurasinya kecil, lalu simpan.
    (Bisa juga menyalin koordinat dari Google Maps.) Atur radius sesuai luas sekolah.
-2. **Pengaturan → Jam kerja & hari sekolah.**
+2. **Pengaturan → Jam kerja & hari kerja** (guru dan tenaga kependidikan masing-masing).
 3. **Profil Sekolah**: unggah logo dan lengkapi profil (tampil di halaman publik).
 4. **Guru & Staf → Impor Excel** untuk membuat semua akun sekaligus (lihat di bawah), atau
    **Tambah** satu per satu. Tandai kepala sekolah, wakil, dan bendahara dengan peran
@@ -397,7 +398,7 @@ Struktur penting:
 | Lokasi | Isi |
 |---|---|
 | `app/Services/AttendanceService.php` | Semua aturan presensi: masuk/pulang dengan GPS, izin, koreksi admin, penandaan alpa |
-| `app/Support/SchoolSettings.php` | Pengaturan sekolah (tabel `settings`): lokasi, radius, jam kerja, hari sekolah |
+| `app/Support/SchoolSettings.php` | Pengaturan sekolah (tabel `settings`): lokasi, radius, jam kerja, hari kerja per jenis |
 | `app/Support/Geo.php` | Perhitungan jarak (haversine) |
 | `app/Support/DailySummary.php`, `MonthlyReport.php` | Ringkasan hari ini & rekap bulanan |
 | `app/Services/NationalHolidaySync.php` | Pengambilan libur nasional |

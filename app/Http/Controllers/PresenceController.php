@@ -24,7 +24,7 @@ class PresenceController extends Controller
         return view('presence.show', [
             'user' => $user,
             'attendance' => $service->todayFor($user),
-            'dayOff' => $service->dayOffReason($today),
+            'dayOff' => $service->dayOffReason($today, $user->employee_type),
             'workStart' => $settings->workStartFor($user),
             'workEnd' => $settings->workEndFor($user),
             'tolerance' => $settings->lateTolerance(),

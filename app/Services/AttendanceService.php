@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Enums\AttendanceStatus;
+use App\Enums\EmployeeType;
 use App\Exceptions\PresenceException;
 use App\Models\Attendance;
 use App\Models\Holiday;
@@ -41,11 +42,18 @@ class AttendanceService
             ->first();
     }
 
-    /** Alasan hari ini tidak perlu presensi (bukan hari sekolah / libur), atau null. */
-    public function dayOffReason(CarbonInterface $date): ?string
+    /**
+     * Alasan hari ini tidak perlu presensi (bukan hari kerja / libur), atau null.
+     * Dengan jenis pegawai: menurut hari kerja jenis itu (mis. Sabtu libur untuk guru).
+     */
+    public function dayOffReason(CarbonInterface $date, ?EmployeeType $type = null): ?string
     {
-        if (! in_array($date->dayOfWeekIso, $this->settings->schoolDays(), true)) {
-            return $date->translatedFormat('l').' bukan hari sekolah.';
+        if (! in_array($date->dayOfWeekIso, $this->settings->schoolDays($type), true)) {
+            $day = $date->translatedFormat('l');
+
+            return $type !== null && in_array($date->dayOfWeekIso, $this->settings->schoolDays(), true)
+                ? "{$day} bukan hari kerja ".mb_strtolower($type->label()).'.'
+                : "{$day} bukan hari sekolah.";
         }
 
         $holiday = Holiday::off()->where('date', $date->toDateString())->first();
@@ -61,7 +69,7 @@ class AttendanceService
 
         $this->ensureAttends($user);
 
-        if ($reason = $this->dayOffReason($now)) {
+        if ($reason = $this->dayOffReason($now, $user->employee_type)) {
             throw new PresenceException($reason.' Presensi tidak diperlukan.', 'libur');
         }
 
@@ -226,16 +234,16 @@ class AttendanceService
     /* ---------- Izin, sakit, cuti, dinas luar ---------- */
 
     /**
-     * Hari sekolah dalam rentang tanggal.
+     * Hari sekolah dalam rentang tanggal (menurut hari kerja jenis pegawai bila diberikan).
      *
      * @return list<string> tanggal "Y-m-d"
      */
-    public function schoolDaysBetween(CarbonInterface $start, CarbonInterface $end): array
+    public function schoolDaysBetween(CarbonInterface $start, CarbonInterface $end, ?EmployeeType $type = null): array
     {
         $days = [];
 
         for ($date = CarbonImmutable::instance($start)->startOfDay(); $date->lte($end); $date = $date->addDay()) {
-            if ($this->settings->isSchoolDay($date)) {
+            if ($this->settings->isSchoolDay($date, $type)) {
                 $days[] = $date->toDateString();
             }
         }
@@ -254,7 +262,7 @@ class AttendanceService
         $skipped = [];
 
         DB::transaction(function () use ($leave, &$recorded, &$skipped) {
-            foreach ($this->schoolDaysBetween($leave->start(), $leave->end()) as $date) {
+            foreach ($this->schoolDaysBetween($leave->start(), $leave->end(), $leave->user->employee_type) as $date) {
                 $attendance = Attendance::firstOrNew(['user_id' => $leave->user_id, 'date' => $date]);
 
                 if ($attendance->check_in_at) {
@@ -361,13 +369,16 @@ class AttendanceService
     public function markAbsent(CarbonInterface $date): ?int
     {
         $date = CarbonImmutable::instance($date)->startOfDay();
+        $types = $this->settings->typesWorkingOn($date);
 
-        if (! $this->settings->isSchoolDay($date)) {
+        if ($types === []) {
             return null;
         }
 
+        // Hanya jenis yang bekerja hari itu (mis. Sabtu: tendik saja).
         $key = $date->toDateString();
         $ids = User::attending()
+            ->whereIn('employee_type', $types)
             ->where('created_at', '<=', $date->endOfDay())
             ->whereDoesntHave('attendances', fn ($query) => $query->where('date', $key))
             ->pluck('id');

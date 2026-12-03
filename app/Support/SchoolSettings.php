@@ -21,6 +21,9 @@ class SchoolSettings
     /** @var array<string, mixed>|null */
     private ?array $values = null;
 
+    /** Nilai yang tersimpan di database saja (tanpa bawaan). @var array<string, mixed> */
+    private array $stored = [];
+
     /** @var array<string, bool> */
     private array $holidayCache = [];
 
@@ -35,6 +38,7 @@ class SchoolSettings
                 ->map(fn (?string $value) => json_decode((string) $value, true))
                 ->all();
 
+            $this->stored = $stored;
             $this->values = array_merge(config('presensi.defaults', []), $stored);
         }
 
@@ -170,10 +174,38 @@ class SchoolSettings
 
     /* ---------- Hari sekolah ---------- */
 
-    /** @return list<int> Hari sekolah, format ISO (1 = Senin ... 7 = Minggu). */
-    public function schoolDays(): array
+    /**
+     * Hari kerja (format ISO: 1 = Senin ... 7 = Minggu). Guru dan staf tendik bisa berbeda,
+     * mis. tendik masuk hari Sabtu sedangkan guru tidak. Tanpa jenis: hari yang dipakai
+     * salah satu (sekolah buka).
+     *
+     * @return list<int>
+     */
+    public function schoolDays(?EmployeeType $type = null): array
     {
-        return array_values(array_map('intval', (array) $this->get('school_days', [1, 2, 3, 4, 5, 6])));
+        if ($type === null) {
+            $days = array_unique([...$this->schoolDays(EmployeeType::Guru), ...$this->schoolDays(EmployeeType::Tendik)]);
+            sort($days);
+
+            return array_values($days);
+        }
+
+        $this->all();
+        // Pengaturan lama (satu daftar untuk semua) tetap dipakai sampai diubah di menu Pengaturan.
+        $days = $this->stored['school_days_'.$type->value]
+            ?? $this->stored['school_days']
+            ?? config('presensi.defaults.school_days_'.$type->value, [1, 2, 3, 4, 5, 6]);
+
+        $days = array_values(array_unique(array_map('intval', (array) $days)));
+        sort($days);
+
+        return $days;
+    }
+
+    /** @return list<EmployeeType> jenis pegawai yang bekerja pada tanggal ini (kosong bila libur). */
+    public function typesWorkingOn(CarbonInterface $date): array
+    {
+        return array_values(array_filter(EmployeeType::cases(), fn (EmployeeType $type) => $this->isSchoolDay($date, $type)));
     }
 
     /** Apakah cuti bersama dihitung sebagai hari libur sekolah. */
@@ -188,10 +220,13 @@ class SchoolSettings
         $this->holidayCache = [];
     }
 
-    /** Hari sekolah = termasuk hari aktif dan bukan hari libur. */
-    public function isSchoolDay(CarbonInterface $date): bool
+    /**
+     * Hari sekolah = termasuk hari kerja dan bukan hari libur. Tanpa jenis: hari kerja
+     * salah satu jenis (guru atau tendik).
+     */
+    public function isSchoolDay(CarbonInterface $date, ?EmployeeType $type = null): bool
     {
-        if (! in_array($date->dayOfWeekIso, $this->schoolDays(), true)) {
+        if (! in_array($date->dayOfWeekIso, $this->schoolDays($type), true)) {
             return false;
         }
 

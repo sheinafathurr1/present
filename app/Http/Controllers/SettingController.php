@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Holiday;
+use App\Models\Setting;
 use App\Support\SchoolSettings;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -30,13 +31,16 @@ class SettingController extends Controller
             'tendik_end' => ['required', 'date_format:H:i', 'after:tendik_start'],
             'late_tolerance_minutes' => ['required', 'integer', 'min:0', 'max:120'],
             'check_in_opens' => ['required', 'date_format:H:i'],
-            'school_days' => ['required', 'array', 'min:1'],
-            'school_days.*' => ['integer', 'between:1,7'],
+            'school_days_guru' => ['required', 'array', 'min:1'],
+            'school_days_guru.*' => ['integer', 'between:1,7'],
+            'school_days_tendik' => ['required', 'array', 'min:1'],
+            'school_days_tendik.*' => ['integer', 'between:1,7'],
             'joint_holidays_off' => ['nullable', 'boolean'],
         ], [
             'guru_end.after' => 'Jam pulang guru harus setelah jam masuk.',
             'tendik_end.after' => 'Jam pulang staf tendik harus setelah jam masuk.',
-            'school_days.required' => 'Pilih minimal satu hari sekolah.',
+            'school_days_guru.required' => 'Pilih minimal satu hari kerja guru.',
+            'school_days_tendik.required' => 'Pilih minimal satu hari kerja tenaga kependidikan.',
         ]);
 
         $data['school_lat'] = isset($data['school_lat']) ? round((float) $data['school_lat'], 7) : null;
@@ -44,8 +48,10 @@ class SettingController extends Controller
         foreach (['radius_m', 'max_accuracy_m', 'late_tolerance_minutes'] as $key) {
             $data[$key] = (int) $data[$key];
         }
-        $data['school_days'] = array_values(array_map('intval', $data['school_days']));
-        sort($data['school_days']);
+        foreach (['school_days_guru', 'school_days_tendik'] as $key) {
+            $data[$key] = array_values(array_unique(array_map('intval', $data[$key])));
+            sort($data[$key]);
+        }
         $data['joint_holidays_off'] = $request->boolean('joint_holidays_off');
 
         // Terapkan pilihan cuti bersama ke semua cuti bersama yang diambil otomatis.
@@ -55,6 +61,8 @@ class SettingController extends Controller
         }
 
         $settings->update($data);
+        // Pengaturan lama (satu daftar hari untuk semua) sudah digantikan dua daftar di atas.
+        Setting::where('key', 'school_days')->delete();
 
         return redirect()->route('settings.edit')->with('success', 'Pengaturan disimpan.');
     }

@@ -23,7 +23,8 @@ class LeaveTest extends TestCase
 
         // Rabu 11 November 2026. Hari sekolah Senin–Sabtu.
         $this->travelTo(now()->setDate(2026, 11, 11)->setTime(6, 30));
-        $this->setUpSchool();
+        // Skenario tes ini: Sabtu hari kerja untuk semua (perbedaan guru/tendik diuji di WorkDaysTest).
+        $this->setUpSchool(['school_days_guru' => [1, 2, 3, 4, 5, 6]]);
         Storage::fake('local');
     }
 

@@ -130,6 +130,8 @@ class PublicBoardController extends Controller
             'sections' => array_filter($sections),
             'total' => $summary['total'],
             'counts' => $counts,
+            // Jenis yang bekerja hari ini (mis. Sabtu: tendik saja).
+            'types' => app(SchoolSettings::class)->typesWorkingOn($today),
         ];
     }
 

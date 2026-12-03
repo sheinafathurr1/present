@@ -63,12 +63,25 @@
         $late = $c['terlambat'] ? ', <span class="hitung hitung--terlambat">'.$c['terlambat'].'</span> di antaranya terlambat' : '';
         // Lewat tengah malam daftar mulai dari awal; sebelum presensi dibuka cukup diberi tahu jamnya.
         $opens = $schoolSettings->checkInOpens();
-        $summary = $c['hadir'] === 0 && now()->format('H:i') < $opens
+        // Hari kerja berbeda (mis. Sabtu): sebut siapa saja yang masuk hari ini.
+        $onlyType = count($board['types'] ?? []) === 1 ? $board['types'][0] : null;
+        $who = match ($onlyType) {
+            \App\Enums\EmployeeType::Tendik => 'tenaga kependidikan',
+            \App\Enums\EmployeeType::Guru => 'guru',
+            default => 'guru &amp; staf',
+        };
+        $offNote = match ($onlyType) {
+            \App\Enums\EmployeeType::Tendik => ' <span class="sapa__catatan">Hari ini guru libur; hanya tenaga kependidikan yang masuk.</span>',
+            \App\Enums\EmployeeType::Guru => ' <span class="sapa__catatan">Hari ini tenaga kependidikan libur; hanya guru yang masuk.</span>',
+            default => '',
+        };
+        $summary = ($c['hadir'] === 0 && now()->format('H:i') < $opens
             ? 'Presensi hari ini dibuka pukul '.e(str_replace(':', '.', $opens)).'.'
             : ($c['hadir'] === $total
-            ? 'Semua guru &amp; staf sudah hadir'.$late.'. Terima kasih!'
-            : 'Hari ini <span class="hitung hitung--hadir">'.$c['hadir'].' dari '.$total.'</span> guru &amp; staf sudah hadir'.$late.'.'
-                .($restText ? ' '.e(ucfirst($restText)).'.' : ''));
+            ? 'Semua '.$who.' sudah hadir'.$late.'. Terima kasih!'
+            : 'Hari ini <span class="hitung hitung--hadir">'.$c['hadir'].' dari '.$total.'</span> '.$who.' sudah hadir'.$late.'.'
+                .($restText ? ' '.e(ucfirst($restText)).'.' : '')))
+            .$offNote;
     @endphp
     <div class="isi__kepala">
         <h1 class="judul">Daftar Hadir Guru dan Tenaga Kependidikan</h1>

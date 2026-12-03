@@ -149,7 +149,8 @@ class DemoSeeder extends Seeder
 
     private function seedLeaves(CarbonImmutable $from, CarbonImmutable $today): void
     {
-        $pastDays = $this->service->schoolDaysBetween($from, $today->subDay());
+        // Semua pengajuan contoh milik guru, jadi memakai hari kerja guru.
+        $pastDays = $this->service->schoolDaysBetween($from, $today->subDay(), EmployeeType::Guru);
         $at = fn (int $index) => CarbonImmutable::parse($pastDays[min(count($pastDays) - 1, max(0, $index))]);
 
         // Sakit 3 hari di bulan lalu, diajukan pagi hari pertama.
@@ -169,7 +170,7 @@ class DemoSeeder extends Seeder
         $this->leave('hendra.gunawan', LeaveType::DinasLuar, $start, $this->nthSchoolDayFrom($start, 1), 'Pelatihan implementasi Kurikulum Merdeka di Dinas Pendidikan.', $start->subWeek()->setTime(13, 40));
 
         // Hari ini: satu sakit, satu dinas luar.
-        if ($this->settings->isSchoolDay($today)) {
+        if ($this->settings->isSchoolDay($today, EmployeeType::Guru)) {
             $this->leave('ahmad.fauzi', LeaveType::Sakit, $today, $today, 'Flu dan demam, istirahat di rumah.', $today->setTime(5, 45));
             $this->leave('agus.setiawan', LeaveType::DinasLuar, $today, $today, 'Mendampingi siswa lomba O2SN tingkat kecamatan.', $today->subDays(2)->setTime(14, 10));
         }
@@ -198,7 +199,7 @@ class DemoSeeder extends Seeder
         $date = $start;
         while ($extra > 0) {
             $date = $date->addDay();
-            if ($this->settings->isSchoolDay($date)) {
+            if ($this->settings->isSchoolDay($date, EmployeeType::Guru)) {
                 $extra--;
             }
         }
@@ -213,8 +214,8 @@ class DemoSeeder extends Seeder
             $recorded = Attendance::where('date', $date)->pluck('user_id')->all();
 
             foreach ($this->attending() as $username => $user) {
-                if (in_array($user->id, $recorded, true)) {
-                    continue; // sudah tercatat dari pengajuan izin
+                if (in_array($user->id, $recorded, true) || ! $this->settings->isSchoolDay($day, $user->employee_type)) {
+                    continue; // sudah tercatat dari pengajuan izin, atau bukan hari kerjanya (mis. guru hari Sabtu)
                 }
 
                 $profile = $this->profile($username);
@@ -247,7 +248,8 @@ class DemoSeeder extends Seeder
         $recorded = Attendance::where('date', $today->toDateString())->pluck('user_id')->all();
 
         foreach ($this->attending() as $username => $user) {
-            if (in_array($username, self::NOT_YET_TODAY, true) || in_array($user->id, $recorded, true)) {
+            if (in_array($username, self::NOT_YET_TODAY, true) || in_array($user->id, $recorded, true)
+                || ! $this->settings->isSchoolDay($today, $user->employee_type)) {
                 continue;
             }
 

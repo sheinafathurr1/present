@@ -5,7 +5,7 @@
 @php
     $correctFor = $correctFor ?? null;
     $showLocation = $showLocation ?? false;
-    $visible = array_filter($days, fn ($day) => ! $day['future'] && ($day['school'] || $row['cells'][$day['date']]));
+    $visible = array_filter($days, fn ($day) => ! $day['future'] && ($row['school'][$day['date']] || $row['cells'][$day['date']]));
 @endphp
 @if ($visible === [])
     <p class="empty">Belum ada hari sekolah di bulan ini.</p>
