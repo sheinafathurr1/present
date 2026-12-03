@@ -62,11 +62,16 @@ composer -V
 ls -d /opt/alt/php8*/usr/bin 2>/dev/null
 ```
 
-Lalu pakai yang 8.3 untuk sesi SSH seterusnya (contoh untuk `/opt/alt/php83/usr/bin`):
+Lalu pakai yang 8.3 untuk sesi SSH seterusnya (contoh untuk `/opt/alt/php83/usr/bin`). Baris
+`alias` menimpa alias versi lain yang mungkin dipasang Hostinger, dan `PATH` membuat Composer serta
+skrip ikut memakai 8.3:
 
 ```bash
-echo 'export PATH=/opt/alt/php83/usr/bin:$PATH' >> ~/.bashrc && source ~/.bashrc && php -v
+printf '\n# PHP 8.3 untuk aplikasi presensi\nalias php=/opt/alt/php83/usr/bin/php\nexport PATH=/opt/alt/php83/usr/bin:$PATH\n' >> ~/.bashrc && source ~/.bashrc && php -v
 ```
+
+Bila di sesi SSH berikutnya `php -v` kembali ke versi lama, jalankan `source ~/.bashrc`. Bisa juga
+samakan versi PHP domain utama di hPanel menjadi 8.3, karena PHP di SSH biasanya mengikuti domain utama.
 
 Bila tidak ada, minta ke live chat Hostinger: "PHP CLI 8.3 untuk SSH".
 
