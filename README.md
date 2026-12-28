@@ -194,8 +194,8 @@ bash scripts/perbarui-server.sh
    **Tambah** satu per satu. Tandai kepala sekolah, wakil, dan bendahara dengan peran
    **Pimpinan**. Berikan username & kata sandi secara pribadi.
 5. Minta setiap guru/staf membuka alamat aplikasi di HP, login, dan **mengizinkan akses lokasi**
-   saat diminta browser. Sarankan menambahkannya ke layar utama (menu browser → *Tambahkan ke
-   Layar utama*) agar mudah dibuka tiap hari.
+   saat diminta browser, lalu **memasang aplikasinya** (tombol *Pasang aplikasi* di halaman Presensi,
+   atau di iPhone: *Bagikan → Tambah ke Layar Utama*) agar mudah dibuka tiap hari.
 
 ### Impor guru & staf dari Excel
 
@@ -250,6 +250,25 @@ Menu **Ekspor Data** (pimpinan & admin), atau tombol **Ekspor data** di halaman 
   berawalan `=` tidak pernah dijalankan Excel sebagai rumus.
 
 Guru/staf bisa mengunduh riwayatnya sendiri dari **Riwayat Saya → Unduh riwayat**.
+
+### Aplikasi di HP (PWA)
+
+Aplikasi bisa **dipasang di HP** (Android & iPhone) seperti aplikasi biasa, tanpa toko aplikasi:
+
+- **Android (Chrome)**: tombol **Pasang aplikasi** muncul di halaman Presensi dan Akun (atau menu
+  browser ⋮ → *Instal aplikasi*). **iPhone (Safari)**: ketuk *Bagikan* → *Tambah ke Layar Utama*;
+  petunjuknya tampil di halaman yang sama. Banner di halaman Presensi bisa ditutup (*Nanti saja*,
+  muncul lagi setelah 30 hari); di halaman Akun selalu ada.
+- Ikon & nama di layar utama memakai **logo dan nama sekolah** dari menu Profil Sekolah (ikon bawaan
+  bila belum ada logo). Terbuka layar penuh tanpa bilah browser.
+- Dibuka dari layar utama, aplikasi langsung ke halaman yang tepat: **Presensi** (guru & staf),
+  **Dashboard** (pimpinan & admin), atau **Masuk** bila belum login. Tekan lama ikonnya untuk pintasan
+  *Presensi*, *Ajukan izin*, *Riwayat*, dan *Daftar hadir*.
+- **Tanpa internet** tampil halaman *Tidak ada koneksi internet* (presensi tetap butuh internet & GPS).
+  Yang disimpan di HP hanya file tampilan (CSS, JS, huruf, ikon); halaman berisi data (presensi,
+  riwayat, izin) **tidak pernah disimpan**, sehingga selalu terbaru dan aman di HP yang dipakai bersama.
+- Pembaruan aplikasi terpasang otomatis saat HP tersambung, tanpa memasang ulang.
+- Butuh HTTPS (sama seperti GPS).
 
 ### Halaman publik daftar hadir
 
@@ -412,6 +431,7 @@ Struktur penting:
 | `contoh-impor/` | File contoh untuk mencoba impor (dicek oleh `tests/Feature/ImportSampleFilesTest.php`) |
 | `app/Services/AttendanceExporter.php` | Ekspor presensi per orang / semua orang untuk rentang tanggal |
 | `public/js/presence.js` | Pembacaan lokasi GPS & tombol presensi di HP |
+| `app/Http/Controllers/PwaController.php`, `resources/views/pwa/` | Aplikasi di HP: manifest, service worker, halaman tanpa koneksi, ikon dari logo |
 | `public/js/board.js`, `public/css/board.css` | Halaman publik: jam, pembaruan otomatis, dan tampilan lembar daftar hadir |
 | `public/js/app.js`, `public/css/app.css` | Skrip & tampilan umum |
 

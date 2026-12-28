@@ -232,4 +232,13 @@
     }
 
     start();
+
+    /* ---------- Aplikasi di HP (PWA): service worker ---------- */
+
+    var swMeta = document.querySelector('meta[name="presensi-sw"]');
+    if (swMeta && 'serviceWorker' in navigator && window.isSecureContext) {
+        window.addEventListener('load', function () {
+            navigator.serviceWorker.register(swMeta.content, { scope: '/' }).catch(function () { /* tetap jalan tanpa PWA */ });
+        });
+    }
 })();

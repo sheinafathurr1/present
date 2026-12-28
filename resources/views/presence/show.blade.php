@@ -19,6 +19,8 @@
 @endphp
 
 <div class="presence">
+    @include('partials.install-app', ['dismissible' => true])
+
     <header class="presence__head">
         <p class="muted">{{ $greeting }},</p>
         <h1>{{ $user->name }}</h1>
