@@ -44,10 +44,15 @@ class AttendanceService
 
     /**
      * Alasan hari ini tidak perlu presensi (bukan hari kerja / libur), atau null.
-     * Dengan jenis pegawai: menurut hari kerja jenis itu (mis. Sabtu libur untuk guru).
+     * Dengan jenis pegawai: menurut hari kerja & libur jenis itu (mis. Sabtu atau libur
+     * semester untuk guru). Tanpa jenis: hanya bila tidak ada jenis yang bekerja.
      */
     public function dayOffReason(CarbonInterface $date, ?EmployeeType $type = null): ?string
     {
+        if ($type === null && $this->settings->typesWorkingOn($date) !== []) {
+            return null;
+        }
+
         if (! in_array($date->dayOfWeekIso, $this->settings->schoolDays($type), true)) {
             $day = $date->translatedFormat('l');
 
@@ -56,9 +61,17 @@ class AttendanceService
                 : "{$day} bukan hari sekolah.";
         }
 
-        $holiday = Holiday::off()->where('date', $date->toDateString())->first();
+        $holiday = self::holidayOn($date, $type);
 
         return $holiday ? "Hari ini libur: {$holiday->name}." : null;
+    }
+
+    /** Hari libur yang berlaku untuk jenis ini pada tanggal itu (tanpa jenis: libur apa pun). */
+    public static function holidayOn(CarbonInterface $date, ?EmployeeType $type = null): ?Holiday
+    {
+        return Holiday::off()->where('date', $date->toDateString())
+            ->when($type, fn ($query) => $query->appliesTo($type))
+            ->first();
     }
 
     /* ---------- Presensi dari HP ---------- */

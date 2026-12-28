@@ -70,9 +70,10 @@
             \App\Enums\EmployeeType::Guru => 'guru',
             default => 'guru &amp; staf',
         };
+        $offWhy = ! empty($board['off_name']) ? ' ('.e($board['off_name']).')' : '';
         $offNote = match ($onlyType) {
-            \App\Enums\EmployeeType::Tendik => ' <span class="sapa__catatan">Hari ini guru libur; hanya tenaga kependidikan yang masuk.</span>',
-            \App\Enums\EmployeeType::Guru => ' <span class="sapa__catatan">Hari ini tenaga kependidikan libur; hanya guru yang masuk.</span>',
+            \App\Enums\EmployeeType::Tendik => ' <span class="sapa__catatan">Hari ini guru libur'.$offWhy.'; hanya tenaga kependidikan yang masuk.</span>',
+            \App\Enums\EmployeeType::Guru => ' <span class="sapa__catatan">Hari ini tenaga kependidikan libur'.$offWhy.'; hanya guru yang masuk.</span>',
             default => '',
         };
         $summary = ($c['hadir'] === 0 && now()->format('H:i') < $opens

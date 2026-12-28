@@ -226,12 +226,17 @@ class SchoolSettings
      */
     public function isSchoolDay(CarbonInterface $date, ?EmployeeType $type = null): bool
     {
+        if ($type === null) {
+            // Sekolah buka bila salah satu jenis bekerja (libur bisa khusus guru atau tendik).
+            return $this->isSchoolDay($date, EmployeeType::Guru) || $this->isSchoolDay($date, EmployeeType::Tendik);
+        }
+
         if (! in_array($date->dayOfWeekIso, $this->schoolDays($type), true)) {
             return false;
         }
 
-        $key = $date->toDateString();
+        $date = $date->toDateString();
 
-        return ! ($this->holidayCache[$key] ??= Holiday::isHoliday($key));
+        return ! ($this->holidayCache[$date.'|'.$type->value] ??= Holiday::isHoliday($date, $type));
     }
 }

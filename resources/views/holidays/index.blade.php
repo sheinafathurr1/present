@@ -92,7 +92,7 @@
                                         if ($cell['today']) { $classes[] = 'is-today'; }
                                         $label = $cell['label'];
                                         if ($holiday) {
-                                            $label .= ': '.$holiday->name.' ('.$holiday->typeLabel().($holiday->is_tentative ? ', belum pasti' : '').($holiday->is_school_day ? ', tetap masuk sekolah' : '').')';
+                                            $label .= ': '.$holiday->name.' ('.$holiday->typeLabel().($holiday->appliesToLabel() ? ', '.mb_strtolower($holiday->appliesToLabel()) : '').($holiday->is_tentative ? ', belum pasti' : '').($holiday->is_school_day ? ', tetap masuk sekolah' : '').')';
                                         } elseif ($cell['weekend']) {
                                             $label .= ': bukan hari sekolah';
                                         }
@@ -120,6 +120,8 @@
         <x-input name="name" label="Keterangan" required placeholder="mis. Libur semester ganjil" />
         <x-input name="date" label="Tanggal mulai" type="date" required />
         <x-input name="end_date" label="Sampai tanggal" type="date" hint="Isi bila libur lebih dari satu hari." />
+        <x-select name="applies_to" label="Berlaku untuk" :options="['' => 'Semua guru & staf', 'guru' => 'Guru saja', 'tendik' => 'Tenaga kependidikan saja']"
+                  hint="Mis. libur semester: guru libur, tenaga kependidikan tetap masuk → pilih Guru saja." />
         <button type="submit" class="btn btn--primary btn--block"><x-icon name="plus" :size="18" /> Simpan</button>
     </form>
 
@@ -140,6 +142,7 @@
                             {{ $holiday->name }}
                             <span class="holiday-list__tags">
                                 <span class="muted small">{{ $holiday->typeLabel() }}</span>
+                                @if ($holiday->appliesToLabel())<span class="badge badge--info">{{ $holiday->appliesToLabel() }}</span>@endif
                                 @if ($holiday->is_tentative)<span class="badge badge--warning">Belum pasti</span>@endif
                                 @if ($holiday->is_school_day)<span class="badge badge--muted">Tetap masuk sekolah</span>@endif
                             </span>

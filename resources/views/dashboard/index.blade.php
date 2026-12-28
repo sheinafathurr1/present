@@ -41,7 +41,7 @@
 @elseif (count($workingTypes) === 1 && ! $type)
     <div class="callout callout--info callout--top"><x-icon name="info" />
         <p>Hari ini hanya <strong>{{ $workingTypes[0] === \App\Enums\EmployeeType::Tendik ? 'staf tendik' : 'guru' }}</strong> yang bekerja;
-            {{ $workingTypes[0] === \App\Enums\EmployeeType::Tendik ? 'guru' : 'staf tendik' }} libur dan tidak dihitung.</p></div>
+            {{ $workingTypes[0] === \App\Enums\EmployeeType::Tendik ? 'guru' : 'staf tendik' }} libur{{ $offName ? ' ('.$offName.')' : '' }} dan tidak dihitung.</p></div>
 @endif
 
 <div class="dash-top">

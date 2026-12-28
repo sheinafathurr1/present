@@ -29,7 +29,7 @@
                     <th scope="row">
                         {{ \Carbon\Carbon::parse($day['date'])->translatedFormat('D, d M') }}
                         @if ($day['today'])<span class="badge badge--info">Hari ini</span>@endif
-                        @if ($day['holiday'])<span class="muted">{{ $day['holiday'] }}</span>@endif
+                        @if ($row['holiday'][$day['date']])<span class="muted">{{ $row['holiday'][$day['date']] }}</span>@endif
                     </th>
                     <td data-label="Status">
                         @if ($attendance)

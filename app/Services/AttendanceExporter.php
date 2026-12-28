@@ -46,7 +46,7 @@ class AttendanceExporter
         if ($format === 'csv') {
             return $this->csv($name, array_merge(
                 [self::DAY_HEADER],
-                array_map(fn (array $day) => $this->dayValues($day, $row['cells'][$day['date']], $row['school'][$day['date']], dateAsText: true), $days),
+                array_map(fn (array $day) => $this->dayValues($day, $row['cells'][$day['date']], $row['school'][$day['date']], $row['holiday'][$day['date']], dateAsText: true), $days),
             ));
         }
 
@@ -78,7 +78,7 @@ class AttendanceExporter
                 $attendance = $row['cells'][$day['date']];
                 $school = $row['school'][$day['date']];
                 $writer->addRow(Spreadsheet::row(
-                    $this->dayValues($day, $attendance, $school),
+                    $this->dayValues($day, $attendance, $school, $row['holiday'][$day['date']]),
                     $school || $attendance ? null : $s['muted'],
                     [0 => $school || $attendance ? $s['date'] : $s['mutedDate']],
                 ));
@@ -154,7 +154,7 @@ class AttendanceExporter
                         continue;
                     }
                     $writer->addRow(Spreadsheet::row(
-                        [$row['user']->name, $row['user']->nip, ...$this->dayValues($day, $attendance, $row['school'][$day['date']])],
+                        [$row['user']->name, $row['user']->nip, ...$this->dayValues($day, $attendance, $row['school'][$day['date']], $row['holiday'][$day['date']])],
                         styles: [2 => $s['date']],
                     ));
                 }
@@ -185,22 +185,22 @@ class AttendanceExporter
     }
 
     /** @return list<mixed> */
-    /** $school: hari sekolah menurut jenis orang ini (mis. Sabtu bukan hari kerja guru). */
-    private function dayValues(array $day, ?Attendance $attendance, bool $school, bool $dateAsText = false): array
+    /** $school & $holiday: menurut jenis orang ini (mis. Sabtu atau libur semester khusus guru). */
+    private function dayValues(array $day, ?Attendance $attendance, bool $school, ?string $holiday, bool $dateAsText = false): array
     {
         $date = CarbonImmutable::parse($day['date']);
 
         $status = match (true) {
             $attendance !== null => $attendance->status->label(),
-            $day['holiday'] !== null => 'Libur',
+            $holiday !== null => 'Libur',
             ! $school => 'Bukan hari sekolah',
             $day['today'] => 'Belum presensi',
             default => 'Tidak ada catatan',
         };
 
         $notes = [];
-        if ($day['holiday']) {
-            $notes[] = $day['holiday'];
+        if ($holiday) {
+            $notes[] = $holiday;
         }
         if ($attendance) {
             array_push($notes, ...$attendance->remarks($day['today']));

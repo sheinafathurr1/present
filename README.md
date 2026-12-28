@@ -93,7 +93,11 @@ kehadirannya bisa dimatikan pilihannya.
   presensi, **hari kerja guru dan tenaga kependidikan** (bisa berbeda; bawaannya guru Senin–Jumat,
   tendik Senin–Sabtu), dan cuti bersama.
 - **Hari libur**: libur nasional & cuti bersama terisi otomatis, kalender setahun, dan
-  libur sekolah tambahan.
+  libur sekolah tambahan. Libur sekolah bisa **berlaku untuk semua, guru saja, atau tenaga
+  kependidikan saja**. Contoh libur semester: pilih *Guru saja*; guru tidak perlu presensi dan tidak
+  ditandai Alpa, sementara tendik tetap masuk. Libur nasional di tengahnya (mis. Natal, Tahun Baru)
+  tetap libur untuk semua. Bila libur baru dicatat setelah sore, Alpa otomatis pada tanggal itu
+  dihapus; presensi, izin, dan koreksi admin tidak diubah.
 
 ## Aturan presensi
 
