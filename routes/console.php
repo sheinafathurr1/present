@@ -1,5 +1,6 @@
 <?php
 
+use App\Support\SchedulerHeartbeat;
 use Illuminate\Support\Facades\Schedule;
 
 /*
@@ -15,7 +16,11 @@ $markingTime = substr((string) config('presensi.absent_marking_time', '16:00'), 
 Schedule::command('presensi:tandai-alpa')
     ->everyFifteenMinutes()
     ->when(fn () => now()->format('H:i') >= $markingTime)
-    ->withoutOverlapping();
+    // Bila satu putaran sempat macet, kuncinya lepas setelah 10 menit (bawaan Laravel 24 jam).
+    ->withoutOverlapping(10);
+
+// Detak penjadwal tiap menit: admin diberi tahu di Dashboard & Pengaturan bila cron tidak berjalan.
+Schedule::call(fn () => SchedulerHeartbeat::beat())->everyMinute()->name('detak-penjadwal');
 
 // Perbarui libur nasional & cuti bersama (tahun ini dan tahun depan) tiap Senin pagi.
 Schedule::command('presensi:sinkron-libur')->weeklyOn(1, '05:30');

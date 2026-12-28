@@ -342,7 +342,10 @@ Penandaan Alpa harian dan pembaruan libur nasional membutuhkan scheduler.
 Penandaan Alpa dimulai pada jam penandaan (bawaan 16.00, `PRESENSI_ABSENT_MARKING_TIME`) lalu
 **diulang tiap 15 menit sampai tengah malam**. Jadi bila cron atau server sempat tidak berjalan tepat
 pukul 16.00 (mis. cron baru dipasang malam hari), penandaan hari itu tetap menyusul. Yang sudah
-punya catatan (hadir, izin, atau sudah Alpa) tidak diubah.
+punya catatan (hadir, izin, atau sudah Alpa) tidak diubah. Halaman publik tidak menunggu penjadwal:
+lewat jam penandaan, yang belum punya catatan langsung tertulis *Tidak hadir tanpa keterangan*.
+Penjadwal juga mencatat "detak" tiap menit; bila cron tidak berjalan lebih dari 10 menit, admin
+melihat peringatan di Dashboard dan Pengaturan.
 Di hosting (menu *Cron Jobs*) atau server Linux, tambahkan:
 
 ```

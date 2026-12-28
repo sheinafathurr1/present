@@ -99,6 +99,23 @@ class PublicBoardTest extends TestCase
             ->assertDontSee('Tidak hadir');
     }
 
+    public function test_after_marking_time_missing_people_show_as_absent_without_waiting_for_cron(): void
+    {
+        $this->staff(); // Dodi Belum belum punya catatan
+
+        $this->travelTo(now()->setTime(15, 59));
+        $this->get('/kehadiran')->assertSeeInOrder(['Dodi Belum', 'belum datang']);
+
+        $this->travelTo(now()->setTime(16, 0));
+        $this->get('/kehadiran')->assertOk()
+            ->assertSeeInOrder(['Dodi Belum', 'Tidak hadir', 'tanpa keterangan'])
+            ->assertSee('1 tidak hadir tanpa keterangan.', false)
+            ->assertDontSee('belum datang');
+
+        // Belum ada yang tersimpan: penjadwal yang menyimpannya.
+        $this->assertSame(0, User::where('name', 'Dodi Belum')->sole()->attendances()->count());
+    }
+
     public function test_absent_without_notice_after_marking(): void
     {
         $alpa = User::factory()->create(['name' => 'Hana Alpa']);
@@ -108,8 +125,8 @@ class PublicBoardTest extends TestCase
         $this->travelTo(now()->setTime(16, 30));
         $this->get('/kehadiran')->assertOk()
             ->assertSee('<strong>Selamat sore!</strong> Hari ini <span class="hitung hitung--hadir">0 dari 2</span> guru &amp; staf sudah hadir. '
-                .'1 belum datang dan 1 tidak hadir tanpa keterangan.', false)
-            ->assertSeeInOrder(['Hana Alpa', 'Tidak hadir', 'tanpa keterangan', 'Iwan Belum', 'belum datang']);
+                .'2 tidak hadir tanpa keterangan.', false)
+            ->assertSeeInOrder(['Hana Alpa', 'Tidak hadir', 'tanpa keterangan', 'Iwan Belum', 'Tidak hadir', 'tanpa keterangan']);
     }
 
     public function test_names_sorted_without_titles_and_long_lists_split_in_two(): void

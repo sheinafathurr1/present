@@ -252,7 +252,8 @@ jalankan dengan `PHP_BIN=/opt/alt/php83/usr/bin/php bash scripts/perbarui-server
 | Tombol presensi di HP tidak pernah aktif | Pastikan dibuka lewat `https://` dan SSL subdomain aktif. |
 | Impor Excel gagal membaca file | Aktifkan ekstensi `zip` dan `xmlreader` di *PHP Configuration*. |
 | Jam di aplikasi selisih 1–2 jam | Sesuaikan `APP_TIMEZONE`, lalu `php artisan optimize`. |
-| Lewat pukul 16.00 masih tertulis *belum datang* | Tunggu hingga 15 menit (penandaan diulang tiap 15 menit). Bila tetap, cron belum jalan: periksa langkah 5 dan jalur PHP-nya. Untuk hari ini bisa juga dijalankan manual **setelah jam sekolah**: `php artisan presensi:tandai-alpa`. |
+| Dashboard admin menampilkan *Penjadwal otomatis (cron) belum pernah berjalan / berhenti berjalan* | Cron di hPanel tidak jalan atau memakai PHP lama. Perintahnya harus diawali jalur PHP 8.3 (mis. `/opt/alt/php83/usr/bin/php`), **bukan** `/usr/bin/php` atau `php` saja (bisa 8.2 dan gagal). Coba perintah cron persis di SSH; bila muncul `Your Composer dependencies require a PHP version ">= 8.3.0"`, jalur PHP-nya yang salah. |
+| Setelah pukul 16.00 rekap/dashboard belum mencatat *Tidak hadir* | Halaman publik langsung menampilkannya, tetapi yang menyimpan ke database adalah penjadwal (tiap 15 menit). Bila cron sudah benar, tunggu hingga 15 menit. Untuk hari itu bisa juga dijalankan manual **setelah jam sekolah**: `php artisan presensi:tandai-alpa`. Bila sekolah sedang libur (mis. libur semester), tambahkan dulu di menu *Hari Libur* agar tidak ada yang ditandai Alpa. |
 
 **Cadangan:** selain cadangan otomatis Hostinger (*Files → Backups*), sesekali unduh ekspor database
 dari *phpMyAdmin* dan folder `~/presensi-app/storage/app/private` (lampiran izin & logo sekolah).

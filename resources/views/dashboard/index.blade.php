@@ -32,6 +32,10 @@
     </div>
 @endif
 
+@if (auth()->user()->isAdmin())
+    @include('partials.scheduler-status', ['compact' => true])
+@endif
+
 @if ($dayOff)
     <div class="callout callout--info callout--top"><x-icon name="calendar-off" /><p>{{ $dayOff }} Guru & staf tidak perlu presensi.</p></div>
 @elseif (count($workingTypes) === 1 && ! $type)

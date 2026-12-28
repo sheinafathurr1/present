@@ -44,6 +44,8 @@
         </div>
     </section>
 
+    @include('partials.scheduler-status')
+
     <section class="card" aria-labelledby="jam">
         <h2 id="jam" class="card__title"><x-icon name="clock" /> Jam kerja</h2>
         <div class="form-grid">
