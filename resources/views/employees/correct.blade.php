@@ -12,7 +12,7 @@
 </div>
 
 @unless ($isSchoolDay)
-    <div class="callout callout--info callout--top"><x-icon name="info" /><p>Tanggal ini bukan hari sekolah. Koreksi tetap bisa disimpan bila memang ada kegiatan.</p></div>
+    <div class="callout callout--info callout--top"><x-icon name="info" /><p>Tanggal ini bukan hari kerja {{ mb_strtolower($employee->employee_type->label()) }}. Koreksi tetap bisa disimpan bila memang ada kegiatan.</p></div>
 @endunless
 
 @if ($attendance)

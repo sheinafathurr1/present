@@ -13,6 +13,11 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Di hosting (mis. Hostinger) permintaan datang lewat proxy/CDN. Percayai header
+        // X-Forwarded-* agar https dan IP pengunjung terbaca benar: tanpa ini semua pengunjung
+        // terlihat ber-IP sama (pembatasan login & halaman publik jadi berlaku bersama).
+        $middleware->trustProxies(at: '*');
+
         $middleware->alias([
             'role' => EnsureUserHasRole::class,
         ]);

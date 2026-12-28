@@ -78,8 +78,11 @@ class SchoolProfileController extends Controller
 
         $settings->update($values);
 
-        if (isset($values['school_logo']) && $oldLogo) {
-            Storage::disk('local')->delete($oldLogo);
+        if (isset($values['school_logo'])) {
+            if ($oldLogo) {
+                Storage::disk('local')->delete($oldLogo);
+            }
+            Storage::disk('local')->deleteDirectory('pwa'); // ikon aplikasi dari logo lama
         }
 
         return redirect()->route('school.edit')->with('success', 'Profil sekolah disimpan.');
@@ -91,6 +94,7 @@ class SchoolProfileController extends Controller
             Storage::disk('local')->delete($path);
         }
         $settings->update(['school_logo' => null]);
+        Storage::disk('local')->deleteDirectory('pwa'); // ikon aplikasi dari logo lama
 
         return redirect()->route('school.edit')->with('success', 'Logo dihapus. Aplikasi kembali memakai lambang bawaan.');
     }

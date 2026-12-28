@@ -30,7 +30,7 @@ class AttendanceCorrectionController extends Controller
             'statuses' => AttendanceStatus::cases(),
             'workStart' => $settings->workStartFor($user),
             'workEnd' => $settings->workEndFor($user),
-            'isSchoolDay' => $settings->isSchoolDay($day),
+            'isSchoolDay' => $settings->isSchoolDay($day, $user->employee_type),
         ]);
     }
 

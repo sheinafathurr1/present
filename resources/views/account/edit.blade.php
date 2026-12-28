@@ -11,6 +11,8 @@
     </div>
 </div>
 
+@include('partials.install-app')
+
 <div class="grid-2">
     <section class="card" aria-labelledby="data-saya">
         <h2 id="data-saya" class="card__title">Data saya</h2>

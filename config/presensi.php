@@ -58,7 +58,9 @@ return [
         // Presensi masuk baru bisa dilakukan mulai jam ini.
         'check_in_opens' => '05:00',
 
-        'school_days' => [1, 2, 3, 4, 5, 6],
+        // Hari kerja per jenis (1 = Senin ... 7 = Minggu): tendik masuk Sabtu, guru tidak.
+        'school_days_guru' => [1, 2, 3, 4, 5],
+        'school_days_tendik' => [1, 2, 3, 4, 5, 6],
         'joint_holidays_off' => true,
 
         // Profil sekolah (menu Profil Sekolah), tampil di halaman publik.

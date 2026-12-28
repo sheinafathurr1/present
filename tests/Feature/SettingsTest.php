@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Enums\EmployeeType;
 use App\Models\User;
 use App\Support\SchoolSettings;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -24,7 +25,8 @@ class SettingsTest extends TestCase
             'tendik_end' => '15:30',
             'late_tolerance_minutes' => '10',
             'check_in_opens' => '05:30',
-            'school_days' => ['1', '2', '3', '4', '5'],
+            'school_days_guru' => ['1', '2', '3', '4', '5'],
+            'school_days_tendik' => ['1', '2', '3', '4', '5', '6'],
             'joint_holidays_off' => '1',
         ];
     }
@@ -44,7 +46,9 @@ class SettingsTest extends TestCase
         $this->assertSame(120, $settings->radius());
         $this->assertSame(80, $settings->maxAccuracy());
         $this->assertSame(10, $settings->lateTolerance());
-        $this->assertSame([1, 2, 3, 4, 5], $settings->schoolDays());
+        $this->assertSame([1, 2, 3, 4, 5], $settings->schoolDays(EmployeeType::Guru));
+        $this->assertSame([1, 2, 3, 4, 5, 6], $settings->schoolDays(EmployeeType::Tendik));
+        $this->assertSame([1, 2, 3, 4, 5, 6], $settings->schoolDays(), 'Sekolah buka: hari kerja salah satu');
         $this->assertSame('07:30', $settings->workStartFor(User::factory()->tendik()->make()));
         $this->assertSame('13:00', $settings->workEndFor(User::factory()->make()));
 
@@ -59,7 +63,9 @@ class SettingsTest extends TestCase
         $this->put('/pengaturan', [...self::validPayload(), 'school_lng' => ''])->assertSessionHasErrors('school_lng');
         $this->put('/pengaturan', [...self::validPayload(), 'radius_m' => '5'])->assertSessionHasErrors('radius_m');
         $this->put('/pengaturan', [...self::validPayload(), 'guru_end' => '06:00'])->assertSessionHasErrors(['guru_end' => 'Jam pulang guru harus setelah jam masuk.']);
-        $this->put('/pengaturan', [...self::validPayload(), 'school_days' => []])->assertSessionHasErrors('school_days');
+        $this->put('/pengaturan', [...self::validPayload(), 'school_days_guru' => []])
+            ->assertSessionHasErrors(['school_days_guru' => 'Pilih minimal satu hari kerja guru.']);
+        $this->put('/pengaturan', [...self::validPayload(), 'school_days_tendik' => ['8']])->assertSessionHasErrors('school_days_tendik.0');
 
         $this->assertFalse(app(SchoolSettings::class)->hasLocation());
     }

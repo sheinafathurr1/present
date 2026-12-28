@@ -26,9 +26,12 @@ class DailySummary
     public static function for(CarbonImmutable $date, ?EmployeeType $type = null): array
     {
         $key = $date->toDateString();
+        // Hari kerja guru & tendik bisa berbeda (mis. Sabtu hanya tendik): yang libur tidak dihitung.
+        $working = app(SchoolSettings::class)->typesWorkingOn($date);
 
         $users = User::attending()
             ->when($type, fn ($query) => $query->where('employee_type', $type))
+            ->when($working !== [], fn ($query) => $query->whereIn('employee_type', $working))
             ->with(['attendances' => fn ($query) => $query->where('date', $key)->with('leaveRequest')])
             ->orderBy('name')
             ->get();
@@ -75,20 +78,38 @@ class DailySummary
             return [];
         }
 
-        $total = max(1, User::attending()->count());
+        // Jumlah yang wajib hadir per jenis, dan yang hadir per tanggal per jenis: pada hari
+        // yang hanya untuk satu jenis (mis. Sabtu untuk tendik) persentasenya dari jenis itu saja.
+        $attendingByType = User::attending()
+            ->selectRaw('employee_type, count(*) as aggregate')
+            ->groupBy('employee_type')
+            ->pluck('aggregate', 'employee_type');
         $present = Attendance::query()
-            ->whereBetween('date', [$dates[0]->toDateString(), end($dates)->toDateString()])
-            ->whereIn('status', [AttendanceStatus::Hadir, AttendanceStatus::Terlambat])
-            ->whereHas('user', fn ($query) => $query->attending())
-            ->selectRaw('date, count(*) as aggregate')
-            ->groupBy('date')
-            ->pluck('aggregate', 'date');
+            ->join('users', 'users.id', '=', 'attendances.user_id')
+            ->where('users.is_active', true)
+            ->where('users.must_attend', true)
+            ->whereBetween('attendances.date', [$dates[0]->toDateString(), end($dates)->toDateString()])
+            ->whereIn('attendances.status', [AttendanceStatus::Hadir, AttendanceStatus::Terlambat])
+            ->selectRaw('attendances.date as day, users.employee_type as type, count(*) as aggregate')
+            ->groupBy('attendances.date', 'users.employee_type')
+            ->get()
+            ->groupBy(fn ($row) => substr((string) $row->day, 0, 10))
+            ->map(fn ($rows) => $rows->pluck('aggregate', 'type'));
+
+        $percentage = function (CarbonImmutable $date) use ($settings, $attendingByType, $present): int {
+            $types = array_map(fn (EmployeeType $type) => $type->value, $settings->typesWorkingOn($date));
+            $total = array_sum(array_map(fn (string $type) => (int) ($attendingByType[$type] ?? 0), $types));
+            $came = $present[$date->toDateString()] ?? collect();
+            $count = array_sum(array_map(fn (string $type) => (int) ($came[$type] ?? 0), $types));
+
+            return $total > 0 ? (int) round($count / $total * 100) : 0;
+        };
 
         return array_map(fn (CarbonImmutable $date) => [
             'date' => $date->toDateString(),
             'label' => $date->translatedFormat('D'),
             'full' => $date->translatedFormat('l, d F'),
-            'percentage' => (int) round(((int) ($present[$date->toDateString()] ?? 0)) / $total * 100),
+            'percentage' => $percentage($date),
             'today' => $date->isSameDay($today),
         ], $dates);
     }

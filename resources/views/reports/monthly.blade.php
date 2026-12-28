@@ -10,7 +10,17 @@
 <div class="page-head">
     <div>
         <h1>Rekap Bulanan</h1>
-        <p class="lead">{{ $report['school_day_count'] }} hari sekolah di {{ $month->translatedFormat('F Y') }} · {{ count($report['rows']) }} orang</p>
+        @php $byType = $report['school_day_count_by_type']; @endphp
+        <p class="lead">
+            @if ($type)
+                {{ $byType[$type->value] }} hari kerja {{ mb_strtolower($type->label()) }}
+            @elseif ($byType['guru'] !== $byType['tendik'])
+                {{ $byType['guru'] }} hari kerja guru · {{ $byType['tendik'] }} hari kerja staf tendik
+            @else
+                {{ $report['school_day_count'] }} hari sekolah
+            @endif
+            di {{ $month->translatedFormat('F Y') }} · {{ count($report['rows']) }} orang
+        </p>
     </div>
     <div class="actions no-print">
         <a class="btn btn--secondary" href="{{ route('reports.export', $query) }}"><x-icon name="download" :size="18" /> Unduh bulan ini (CSV)</a>
@@ -78,7 +88,7 @@
                                 <td class="cell tone-{{ $attendance->status->tone() }} @if ($attendance->early_minutes) has-early @endif" title="{{ $tip }}">
                                     {{ $attendance->status->code() }}<span class="sr-only"> ({{ $tip }})</span>
                                 </td>
-                            @elseif (! $day['school'])
+                            @elseif (! $row['school'][$day['date']])
                                 <td class="is-off"><span class="sr-only">Libur</span></td>
                             @elseif ($day['future'] || $day['today'])
                                 <td></td>

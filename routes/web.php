@@ -12,6 +12,7 @@ use App\Http\Controllers\HolidayController;
 use App\Http\Controllers\LeaveRequestController;
 use App\Http\Controllers\PresenceController;
 use App\Http\Controllers\PublicBoardController;
+use App\Http\Controllers\PwaController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SchoolProfileController;
 use App\Http\Controllers\SettingController;
@@ -22,6 +23,14 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', [PublicBoardController::class, 'home'])->middleware('throttle:public')->name('home');
 Route::get('kehadiran', [PublicBoardController::class, 'show'])->middleware('throttle:public')->name('board');
 Route::get('logo-sekolah', [PublicBoardController::class, 'logo'])->middleware('throttle:public')->name('school.logo');
+
+// Aplikasi yang bisa dipasang di HP (PWA).
+Route::get('aplikasi', [PwaController::class, 'start'])->name('pwa.start');
+Route::get('manifest.webmanifest', [PwaController::class, 'manifest'])->name('pwa.manifest');
+Route::get('sw.js', [PwaController::class, 'serviceWorker'])->name('pwa.sw');
+Route::get('offline', [PwaController::class, 'offline'])->name('pwa.offline');
+Route::get('pwa/ikon-{purpose}-{size}.png', [PwaController::class, 'icon'])
+    ->whereIn('purpose', array_keys(PwaController::ICONS))->whereNumber('size')->name('pwa.icon');
 
 Route::middleware('guest')->group(function () {
     Route::get('login', [LoginController::class, 'create'])->name('login');

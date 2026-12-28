@@ -5,7 +5,7 @@
 @php
     $correctFor = $correctFor ?? null;
     $showLocation = $showLocation ?? false;
-    $visible = array_filter($days, fn ($day) => ! $day['future'] && ($day['school'] || $row['cells'][$day['date']]));
+    $visible = array_filter($days, fn ($day) => ! $day['future'] && ($row['school'][$day['date']] || $row['cells'][$day['date']]));
 @endphp
 @if ($visible === [])
     <p class="empty">Belum ada hari sekolah di bulan ini.</p>
@@ -29,7 +29,7 @@
                     <th scope="row">
                         {{ \Carbon\Carbon::parse($day['date'])->translatedFormat('D, d M') }}
                         @if ($day['today'])<span class="badge badge--info">Hari ini</span>@endif
-                        @if ($day['holiday'])<span class="muted">{{ $day['holiday'] }}</span>@endif
+                        @if ($row['holiday'][$day['date']])<span class="muted">{{ $row['holiday'][$day['date']] }}</span>@endif
                     </th>
                     <td data-label="Status">
                         @if ($attendance)

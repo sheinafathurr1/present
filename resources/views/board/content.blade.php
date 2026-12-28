@@ -58,21 +58,39 @@
         $tilts = [-3, 1.5, -1.2, 2.4, -2.2, 0.8];
     @endphp
 
-    <h1 class="judul">Daftar Hadir Guru dan Tenaga Kependidikan</h1>
     @php
         // Kalimat dirangkai di sini agar tanda baca menempel tanpa spasi (semua angka berupa bilangan bulat).
         $late = $c['terlambat'] ? ', <span class="hitung hitung--terlambat">'.$c['terlambat'].'</span> di antaranya terlambat' : '';
         // Lewat tengah malam daftar mulai dari awal; sebelum presensi dibuka cukup diberi tahu jamnya.
         $opens = $schoolSettings->checkInOpens();
-        $summary = $c['hadir'] === 0 && now()->format('H:i') < $opens
+        // Hari kerja berbeda (mis. Sabtu): sebut siapa saja yang masuk hari ini.
+        $onlyType = count($board['types'] ?? []) === 1 ? $board['types'][0] : null;
+        $who = match ($onlyType) {
+            \App\Enums\EmployeeType::Tendik => 'tenaga kependidikan',
+            \App\Enums\EmployeeType::Guru => 'guru',
+            default => 'guru &amp; staf',
+        };
+        $offWhy = ! empty($board['off_name']) ? ' ('.e($board['off_name']).')' : '';
+        $offNote = match ($onlyType) {
+            \App\Enums\EmployeeType::Tendik => ' <span class="sapa__catatan">Hari ini guru libur'.$offWhy.'; hanya tenaga kependidikan yang masuk.</span>',
+            \App\Enums\EmployeeType::Guru => ' <span class="sapa__catatan">Hari ini tenaga kependidikan libur'.$offWhy.'; hanya guru yang masuk.</span>',
+            default => '',
+        };
+        $summary = ($c['hadir'] === 0 && now()->format('H:i') < $opens
             ? 'Presensi hari ini dibuka pukul '.e(str_replace(':', '.', $opens)).'.'
             : ($c['hadir'] === $total
-            ? 'Semua guru &amp; staf sudah hadir'.$late.'. Terima kasih!'
-            : 'Hari ini <span class="hitung hitung--hadir">'.$c['hadir'].' dari '.$total.'</span> guru &amp; staf sudah hadir'.$late.'.'
-                .($restText ? ' '.e(ucfirst($restText)).'.' : ''));
+            ? 'Semua '.$who.' sudah hadir'.$late.'. Terima kasih!'
+            : 'Hari ini <span class="hitung hitung--hadir">'.$c['hadir'].' dari '.$total.'</span> '.$who.' sudah hadir'.$late.'.'
+                .($restText ? ' '.e(ucfirst($restText)).'.' : '')))
+            .$offNote;
     @endphp
-    <p class="sapa"><strong>{{ $greeting }}!</strong> {!! $summary !!}</p>
+    <div class="isi__kepala">
+        <h1 class="judul">Daftar Hadir Guru dan Tenaga Kependidikan</h1>
+        <p class="sapa"><strong>{{ $greeting }}!</strong> {!! $summary !!}</p>
+    </div>
 
+    {{-- Di layar lebar hanya bagian ini yang bergulir; kop, judul, dan sapaan tetap di atas. --}}
+    <div class="buku-gulir" data-scroll-box>
     <div class="buku @if (count($pages) > 1) buku--dua @endif @if ($total > 24) buku--padat @endif @unless ($showTimes) buku--tanpa-jam @endunless">
         @foreach ($pages as $pageIndex => $page)
             <table class="halaman">
@@ -136,6 +154,10 @@
             </table>
         @endforeach
     </div>
+    <p class="isi__catatan" data-updated-note>Diperbarui otomatis tiap menit · terakhir pukul {{ now()->format('H.i') }}</p>
+    </div>
 @endif
 
-<p class="isi__catatan" data-updated-note>Diperbarui otomatis tiap menit · terakhir pukul {{ now()->format('H.i') }}</p>
+@if ($dayOff || $board['total'] === 0)
+    <p class="isi__catatan" data-updated-note>Diperbarui otomatis tiap menit · terakhir pukul {{ now()->format('H.i') }}</p>
+@endif

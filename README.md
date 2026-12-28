@@ -90,9 +90,14 @@ kehadirannya bisa dimatikan pilihannya.
   dan situs web, serta pengaturan halaman publik. Logo juga dipakai di halaman login dan menu aplikasi.
 - **Pengaturan**: **titik lokasi** (tombol *Gunakan lokasi saya sekarang*),
   radius, batas akurasi GPS, jam kerja guru & staf tendik, toleransi terlambat, jam buka
-  presensi, hari sekolah, dan cuti bersama.
+  presensi, **hari kerja guru dan tenaga kependidikan** (bisa berbeda; bawaannya guru Senin–Jumat,
+  tendik Senin–Sabtu), dan cuti bersama.
 - **Hari libur**: libur nasional & cuti bersama terisi otomatis, kalender setahun, dan
-  libur sekolah tambahan.
+  libur sekolah tambahan. Libur sekolah bisa **berlaku untuk semua, guru saja, atau tenaga
+  kependidikan saja**. Contoh libur semester: pilih *Guru saja*; guru tidak perlu presensi dan tidak
+  ditandai Alpa, sementara tendik tetap masuk. Libur nasional di tengahnya (mis. Natal, Tahun Baru)
+  tetap libur untuk semua. Bila libur baru dicatat setelah sore, Alpa otomatis pada tanggal itu
+  dihapus; presensi, izin, dan koreksi admin tidak diubah.
 
 ## Aturan presensi
 
@@ -104,8 +109,8 @@ kehadirannya bisa dimatikan pilihannya.
 | Menekan presensi masuk/pulang lagi | Ditolak: "Anda sudah presensi … pukul …" (satu kali masuk & satu kali pulang per hari) |
 | Di luar radius sekolah | Ditolak, dengan jarak HP ke sekolah |
 | Akurasi GPS lebih buruk dari batas | Ditolak, diminta menunggu/pindah ke tempat terbuka |
-| Hari libur / bukan hari sekolah | Tidak ada presensi |
-| Mengajukan izin/sakit/cuti/dinas luar | Langsung tercatat untuk tiap hari sekolah di rentangnya; hari yang sudah presensi masuk tidak diubah |
+| Hari libur / bukan hari kerja jenisnya (mis. guru hari Sabtu) | Tidak ada presensi, tidak ditandai Alpa, tidak dihitung di rekap |
+| Mengajukan izin/sakit/cuti/dinas luar | Langsung tercatat untuk tiap hari kerja orang itu di rentangnya; hari yang sudah presensi masuk tidak diubah |
 | Sedang izin tetapi ternyata masuk | Batalkan/akhiri pengajuan di menu Izin, lalu presensi seperti biasa |
 | Tidak presensi & tidak mengajukan apa pun | **Alpa** otomatis (bawaan pukul 16.00) |
 
@@ -173,19 +178,28 @@ lewat panel hosting (collation `utf8mb4_unicode_ci`).
 
 Di hosting, arahkan *document root* domain ke folder **`public`**.
 
+**Hostinger:** panduan langkah demi langkah untuk Web Hosting (hPanel) dengan subdomain ada di
+[PANDUAN-HOSTINGER.md](PANDUAN-HOSTINGER.md).
+
+Memperbarui aplikasi di server (lewat SSH) setelah ada perubahan:
+
+```bash
+bash scripts/perbarui-server.sh
+```
+
 ### Langkah pertama setelah login sebagai admin
 
 1. **Pengaturan → Lokasi presensi.** Buka halaman ini **dari HP** sambil berdiri di tengah
    sekolah, ketuk **Gunakan lokasi saya sekarang**, tunggu akurasinya kecil, lalu simpan.
    (Bisa juga menyalin koordinat dari Google Maps.) Atur radius sesuai luas sekolah.
-2. **Pengaturan → Jam kerja & hari sekolah.**
+2. **Pengaturan → Jam kerja & hari kerja** (guru dan tenaga kependidikan masing-masing).
 3. **Profil Sekolah**: unggah logo dan lengkapi profil (tampil di halaman publik).
 4. **Guru & Staf → Impor Excel** untuk membuat semua akun sekaligus (lihat di bawah), atau
    **Tambah** satu per satu. Tandai kepala sekolah, wakil, dan bendahara dengan peran
    **Pimpinan**. Berikan username & kata sandi secara pribadi.
 5. Minta setiap guru/staf membuka alamat aplikasi di HP, login, dan **mengizinkan akses lokasi**
-   saat diminta browser. Sarankan menambahkannya ke layar utama (menu browser → *Tambahkan ke
-   Layar utama*) agar mudah dibuka tiap hari.
+   saat diminta browser, lalu **memasang aplikasinya** (tombol *Pasang aplikasi* di halaman Presensi,
+   atau di iPhone: *Bagikan → Tambah ke Layar Utama*) agar mudah dibuka tiap hari.
 
 ### Impor guru & staf dari Excel
 
@@ -241,6 +255,25 @@ Menu **Ekspor Data** (pimpinan & admin), atau tombol **Ekspor data** di halaman 
 
 Guru/staf bisa mengunduh riwayatnya sendiri dari **Riwayat Saya → Unduh riwayat**.
 
+### Aplikasi di HP (PWA)
+
+Aplikasi bisa **dipasang di HP** (Android & iPhone) seperti aplikasi biasa, tanpa toko aplikasi:
+
+- **Android (Chrome)**: tombol **Pasang aplikasi** muncul di halaman Presensi dan Akun (atau menu
+  browser ⋮ → *Instal aplikasi*). **iPhone (Safari)**: ketuk *Bagikan* → *Tambah ke Layar Utama*;
+  petunjuknya tampil di halaman yang sama. Banner di halaman Presensi bisa ditutup (*Nanti saja*,
+  muncul lagi setelah 30 hari); di halaman Akun selalu ada.
+- Ikon & nama di layar utama memakai **logo dan nama sekolah** dari menu Profil Sekolah (ikon bawaan
+  bila belum ada logo). Terbuka layar penuh tanpa bilah browser.
+- Dibuka dari layar utama, aplikasi langsung ke halaman yang tepat: **Presensi** (guru & staf),
+  **Dashboard** (pimpinan & admin), atau **Masuk** bila belum login. Tekan lama ikonnya untuk pintasan
+  *Presensi*, *Ajukan izin*, *Riwayat*, dan *Daftar hadir*.
+- **Tanpa internet** tampil halaman *Tidak ada koneksi internet* (presensi tetap butuh internet & GPS).
+  Yang disimpan di HP hanya file tampilan (CSS, JS, huruf, ikon); halaman berisi data (presensi,
+  riwayat, izin) **tidak pernah disimpan**, sehingga selalu terbaru dan aman di HP yang dipakai bersama.
+- Pembaruan aplikasi terpasang otomatis saat HP tersambung, tanpa memasang ulang.
+- Butuh HTTPS (sama seperti GPS).
+
 ### Halaman publik daftar hadir
 
 Halaman ini adalah **halaman utama** aplikasi: siapa pun yang membuka alamat aplikasi
@@ -267,7 +300,10 @@ dimatikan, `/` kembali membuka halaman login.
 - **Gulir otomatis** (bawaan, di semua perangkat: TV, monitor, laptop, tablet, dan HP): bila daftar
   lebih panjang dari layar, halaman diam 8 detik di atas (kop & jam terbaca), turun pelan-pelan, diam
   6 detik di bawah, lalu kembali ke atas. Bila daftarnya muat satu layar, tidak ada yang perlu
-  digulir. Judul kolom tetap menempel di atas layar, dan garis merah tipis di tepi bawah menunjukkan
+  digulir. Di layar lebar (TV, monitor, laptop, tablet) **kop sekolah, judul, dan sapaan tetap diam**;
+  hanya daftar nama di bawahnya yang bergulir, dengan judul kolom menempel. Di layar pendek (mis.
+  browser TV 960×540 atau laptop 1366×768) kop diringkas agar daftar tetap lega. Di HP seluruh halaman
+  yang bergulir agar kop tidak menyita setengah layar. Garis merah tipis di tepi bawah menunjukkan
   sejauh mana daftar sudah digulir. Bila ada yang menggulir, mengeklik, menyentuh, atau mengetik,
   gulir berhenti dan berlanjut setelah 15 detik (tombol F11/Esc untuk layar penuh tidak
   menghentikannya). Untuk mematikannya, buka alamat dengan `?gulir=mati` (mis. `/?gulir=mati`).
@@ -326,13 +362,21 @@ Natal) dan libur yang mengikuti Paskah tetap terisi. Libur nasional bisa ditanda
 ### Penjadwal otomatis
 
 Penandaan Alpa harian dan pembaruan libur nasional membutuhkan scheduler.
+Penandaan Alpa dimulai pada jam penandaan (bawaan 16.00, `PRESENSI_ABSENT_MARKING_TIME`) lalu
+**diulang tiap 15 menit sampai tengah malam**. Jadi bila cron atau server sempat tidak berjalan tepat
+pukul 16.00 (mis. cron baru dipasang malam hari), penandaan hari itu tetap menyusul. Yang sudah
+punya catatan (hadir, izin, atau sudah Alpa) tidak diubah. Halaman publik tidak menunggu penjadwal:
+lewat jam penandaan, yang belum punya catatan langsung tertulis *Tidak hadir tanpa keterangan*.
+Penjadwal juga mencatat "detak" tiap menit; bila cron tidak berjalan lebih dari 10 menit, admin
+melihat peringatan di Dashboard dan Pengaturan.
 Di hosting (menu *Cron Jobs*) atau server Linux, tambahkan:
 
 ```
 * * * * * cd /path/ke/presensi-sekolah && php artisan schedule:run >> /dev/null 2>&1
 ```
 
-Tanpa scheduler aplikasi tetap berjalan; penandaan Alpa bisa dijalankan manual:
+Tanpa scheduler aplikasi tetap berjalan; penandaan Alpa bisa dijalankan manual **setelah jam
+sekolah selesai** (perintah ini langsung menandai semua yang belum presensi pada tanggal itu):
 
 ```bash
 php artisan presensi:tandai-alpa --tanggal=2026-11-18
@@ -380,16 +424,18 @@ Struktur penting:
 | Lokasi | Isi |
 |---|---|
 | `app/Services/AttendanceService.php` | Semua aturan presensi: masuk/pulang dengan GPS, izin, koreksi admin, penandaan alpa |
-| `app/Support/SchoolSettings.php` | Pengaturan sekolah (tabel `settings`): lokasi, radius, jam kerja, hari sekolah |
+| `app/Support/SchoolSettings.php` | Pengaturan sekolah (tabel `settings`): lokasi, radius, jam kerja, hari kerja per jenis |
 | `app/Support/Geo.php` | Perhitungan jarak (haversine) |
 | `app/Support/DailySummary.php`, `MonthlyReport.php` | Ringkasan hari ini & rekap bulanan |
 | `app/Services/NationalHolidaySync.php` | Pengambilan libur nasional |
 | `app/Http/Controllers/PublicBoardController.php` | Halaman publik daftar hadir hari ini & logo sekolah |
 | `app/Http/Controllers/SchoolProfileController.php` | Profil & logo sekolah, pengaturan halaman publik |
 | `app/Services/EmployeeImporter.php` | Membaca, memeriksa, dan menyimpan impor guru & staf (Excel/CSV) |
+| `scripts/perbarui-server.sh` | Memperbarui aplikasi di server: ambil kode, dependensi, migrasi, cache |
 | `contoh-impor/` | File contoh untuk mencoba impor (dicek oleh `tests/Feature/ImportSampleFilesTest.php`) |
 | `app/Services/AttendanceExporter.php` | Ekspor presensi per orang / semua orang untuk rentang tanggal |
 | `public/js/presence.js` | Pembacaan lokasi GPS & tombol presensi di HP |
+| `app/Http/Controllers/PwaController.php`, `resources/views/pwa/` | Aplikasi di HP: manifest, service worker, halaman tanpa koneksi, ikon dari logo |
 | `public/js/board.js`, `public/css/board.css` | Halaman publik: jam, pembaruan otomatis, dan tampilan lembar daftar hadir |
 | `public/js/app.js`, `public/css/app.css` | Skrip & tampilan umum |
 

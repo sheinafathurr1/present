@@ -76,7 +76,7 @@ class LeaveRequestController extends Controller
             throw ValidationException::withMessages(['start_date' => "Sudah ada pengajuan {$overlap->type->label()} pada {$overlap->periodLabel()}. Batalkan dulu bila ingin mengubahnya."]);
         }
 
-        $schoolDays = $service->schoolDaysBetween($start, $end);
+        $schoolDays = $service->schoolDaysBetween($start, $end, $user->employee_type);
         if ($schoolDays === []) {
             throw ValidationException::withMessages(['start_date' => 'Tidak ada hari sekolah pada tanggal itu (libur atau akhir pekan), jadi tidak perlu mengajukan.']);
         }

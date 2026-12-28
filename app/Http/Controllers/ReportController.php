@@ -60,7 +60,7 @@ class ReportController extends Controller
                     $attendance = $row['cells'][$day['date']];
                     $line[] = match (true) {
                         $attendance !== null => $attendance->status->code(),
-                        ! $day['school'] => 'L',
+                        ! $row['school'][$day['date']] => 'L',
                         $day['future'] || $day['today'] => '',
                         default => '-',
                     };

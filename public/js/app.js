@@ -315,4 +315,81 @@
             }
         });
     });
+
+    /* ---------- Aplikasi di HP (PWA): service worker ---------- */
+
+    var swMeta = document.querySelector('meta[name="presensi-sw"]');
+    if (swMeta && 'serviceWorker' in navigator && window.isSecureContext) {
+        window.addEventListener('load', function () {
+            navigator.serviceWorker.register(swMeta.content, { scope: '/' }).catch(function () { /* tetap jalan tanpa PWA */ });
+        });
+    }
+
+    /* ---------- Ajakan memasang aplikasi ---------- */
+
+    var installBoxes = document.querySelectorAll('[data-install]');
+    var installPrompt = null;
+    var standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    var ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    var LATER_KEY = 'presensi-pasang-nanti';
+
+    function laterUntil() {
+        try { return Number(window.localStorage.getItem(LATER_KEY) || 0); } catch (e) { return 0; }
+    }
+
+    function showInstall(mode) {
+        installBoxes.forEach(function (box) {
+            var dismissible = box.hasAttribute('data-install-dismissible');
+            // Banner yang bisa ditutup hanya tampil bila memang bisa dipasang & tidak sedang ditunda.
+            if (dismissible && (mode === 'none' || mode === 'done' || laterUntil() > Date.now())) {
+                box.hidden = true;
+                return;
+            }
+            box.hidden = false;
+            var part = function (selector, visible) { var el = box.querySelector(selector); if (el) el.hidden = !visible; };
+            part('[data-install-button]', mode === 'prompt');
+            part('[data-install-ios]', mode === 'ios');
+            part('[data-install-done]', mode === 'done');
+            part('[data-install-generic]', mode === 'none');
+            part('[data-install-text]', mode !== 'done');
+        });
+    }
+
+    if (installBoxes.length) {
+        showInstall(standalone ? 'done' : (ios ? 'ios' : 'none'));
+
+        window.addEventListener('beforeinstallprompt', function (event) {
+            event.preventDefault();
+            installPrompt = event;
+            showInstall('prompt');
+        });
+        window.addEventListener('appinstalled', function () { showInstall('done'); });
+
+        installBoxes.forEach(function (box) {
+            var button = box.querySelector('[data-install-button]');
+            if (button) {
+                button.addEventListener('click', function () {
+                    if (!installPrompt) return;
+                    installPrompt.prompt();
+                    installPrompt.userChoice.then(function (choice) {
+                        installPrompt = null;
+                        showInstall(choice.outcome === 'accepted' ? 'done' : 'none');
+                    });
+                });
+            }
+            var later = box.querySelector('[data-install-dismiss]');
+            if (later) {
+                later.addEventListener('click', function () {
+                    try { window.localStorage.setItem(LATER_KEY, String(Date.now() + 30 * 24 * 3600 * 1000)); } catch (e) { /* abaikan */ }
+                    box.hidden = true;
+                });
+            }
+        });
+    }
+
+    /* ---------- Halaman tanpa koneksi: coba lagi ---------- */
+
+    document.querySelectorAll('[data-reload]').forEach(function (button) {
+        button.addEventListener('click', function () { window.location.reload(); });
+    });
 })();

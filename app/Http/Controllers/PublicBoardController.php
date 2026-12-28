@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Enums\AttendanceStatus;
+use App\Enums\EmployeeType;
 use App\Services\AttendanceService;
 use App\Support\DailySummary;
 use App\Support\SchoolSettings;
@@ -80,15 +81,19 @@ class PublicBoardController extends Controller
         $summary = DailySummary::for($today);
         $sections = array_fill_keys(array_keys(self::SECTIONS), []);
         $counts = ['hadir' => 0, 'terlambat' => 0, 'izin' => 0, 'belum' => 0, 'alpa' => 0];
+        // Lewat jam penandaan (bawaan 16.00) yang belum punya catatan sudah pasti tidak hadir:
+        // tampilkan langsung, tanpa menunggu penjadwal menyimpannya (paling lama 15 menit kemudian).
+        $closed = $today->isToday()
+            && now()->format('H:i') >= substr((string) config('presensi.absent_marking_time', '16:00'), 0, 5);
 
         foreach ($summary['rows'] as $row) {
             $user = $row['user'];
             $attendance = $row['attendance'];
             $status = $attendance?->status;
-            $key = $status?->value ?? 'belum';
+            $key = $status?->value ?? ($closed ? 'alpa' : 'belum');
 
             match (true) {
-                $status === null => $counts['belum']++,
+                $status === null => $counts[$key]++,
                 $status->isPresent() => $counts['hadir']++,
                 $status->isExcused() => $counts['izin']++,
                 default => $counts['alpa']++,
@@ -130,7 +135,21 @@ class PublicBoardController extends Controller
             'sections' => array_filter($sections),
             'total' => $summary['total'],
             'counts' => $counts,
+            // Jenis yang bekerja hari ini (mis. Sabtu atau libur semester guru: tendik saja).
+            'types' => $types = app(SchoolSettings::class)->typesWorkingOn($today),
+            'off_name' => self::offName($today, $types),
         ];
+    }
+
+    /** Nama libur bagi jenis yang tidak bekerja hari ini (mis. "Libur semester ganjil"), bila ada. */
+    public static function offName(CarbonImmutable $today, array $types): ?string
+    {
+        if (count($types) !== 1) {
+            return null;
+        }
+        $off = $types[0] === EmployeeType::Guru ? EmployeeType::Tendik : EmployeeType::Guru;
+
+        return AttendanceService::holidayOn($today, $off)?->name;
     }
 
     /** Urutkan menurut nama, bukan gelar di depannya ("Drs. Bambang" masuk huruf B). */

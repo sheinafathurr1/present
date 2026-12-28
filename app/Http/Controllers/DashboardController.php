@@ -25,7 +25,9 @@ class DashboardController extends Controller
             'type' => $type,
             'summary' => DailySummary::for($today, $type),
             'trend' => DailySummary::trend($today, $settings),
-            'dayOff' => $service->dayOffReason($today),
+            'dayOff' => $service->dayOffReason($today, $type),
+            'workingTypes' => $working = $settings->typesWorkingOn($today),
+            'offName' => PublicBoardController::offName($today, $working),
             'hasLocation' => $settings->hasLocation(),
             'markingTime' => config('presensi.absent_marking_time'),
         ]);
