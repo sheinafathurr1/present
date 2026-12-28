@@ -135,6 +135,8 @@
 </nav>
 <div class="sidebar-backdrop" data-sidebar-backdrop hidden></div>
 
+@include('partials.confirm-dialog')
+
 <script src="{{ asset('js/app.js') }}?v={{ filemtime(public_path('js/app.js')) }}" defer></script>
 @stack('scripts')
 </body>

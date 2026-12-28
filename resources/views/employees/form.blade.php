@@ -89,7 +89,8 @@
             <h2 class="card__title">Hapus akun</h2>
             <p class="muted">Hanya untuk akun yang salah dibuat dan belum punya riwayat. Bila sudah pernah presensi, nonaktifkan saja.</p>
         </div>
-        <form method="POST" action="{{ route('employees.destroy', $employee) }}" data-confirm="Hapus akun {{ $employee->name }}?">
+        <form method="POST" action="{{ route('employees.destroy', $employee) }}" data-confirm="Hapus akun {{ $employee->name }}?"
+              data-confirm-text="Akun dihapus permanen dan tidak bisa dikembalikan." data-confirm-ok="Hapus akun">
             @csrf
             @method('DELETE')
             <button type="submit" class="btn btn--danger"><x-icon name="trash" :size="18" /> Hapus</button>

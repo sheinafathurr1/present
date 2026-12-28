@@ -193,19 +193,29 @@
         }
 
         var workEnd = form.dataset.workEnd;
-        if (workEnd) {
+        if (workEnd && form.dataset.earlyConfirmed !== '1') {
             var now = serverHM();
             if (now < workEnd) {
                 var parts = now.split(':');
                 var end = workEnd.split(':');
                 var early = (Number(end[0]) * 60 + Number(end[1])) - (Number(parts[0]) * 60 + Number(parts[1]));
                 var text = early >= 60 ? Math.floor(early / 60) + ' jam ' + (early % 60 ? early % 60 + ' menit' : '') : early + ' menit';
-                if (!window.confirm('Jam pulang Anda ' + workEnd + '. Pulang sekarang tercatat pulang awal ' + text.trim() + '. Lanjutkan?')) {
-                    event.preventDefault();
-                    return;
-                }
+                event.preventDefault();
+                var ask = window.presensiConfirm || function (o) { return Promise.resolve(window.confirm(o.title + '\n\n' + o.text)); };
+                ask({
+                    title: 'Pulang sekarang?',
+                    text: 'Jam pulang Anda ' + workEnd.replace(':', '.') + '. Bila pulang sekarang, tercatat pulang awal ' + text.trim() + '.',
+                    ok: 'Ya, pulang sekarang',
+                    tone: 'warning',
+                }).then(function (yes) {
+                    if (!yes) return;
+                    form.dataset.earlyConfirmed = '1';
+                    if (form.requestSubmit) form.requestSubmit(); else form.submit();
+                });
+                return;
             }
         }
+        delete form.dataset.earlyConfirmed;
 
         submitting = true;
         stop();

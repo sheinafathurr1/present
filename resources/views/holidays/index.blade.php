@@ -157,7 +157,9 @@
                                     </button>
                                 </form>
                             @else
-                                <form method="POST" action="{{ route('holidays.destroy', $holiday) }}" data-confirm="Hapus libur {{ $holiday->name }} ({{ $date->translatedFormat('d F Y') }})?">
+                                <form method="POST" action="{{ route('holidays.destroy', $holiday) }}" data-confirm="Hapus hari libur ini?"
+                                      data-confirm-text="{{ $holiday->name }} · {{ $date->translatedFormat('l, d F Y') }}. Tanggal itu kembali mengikuti hari kerja biasa."
+                                      data-confirm-ok="Hapus libur">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="btn btn--ghost btn--sm"><x-icon name="trash" :size="16" /> Hapus<span class="sr-only"> {{ $holiday->name }}</span></button>

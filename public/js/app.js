@@ -37,9 +37,80 @@
 
     /* ---------- Konfirmasi, cetak, fokus ringkasan galat ---------- */
 
+    // Dialog konfirmasi sendiri (partials/confirm-dialog), pengganti window.confirm().
+    // window.presensiConfirm({ title, text, ok, tone }) → Promise<boolean>.
+    var confirmDialog = document.querySelector('[data-confirm-dialog]');
+    var confirmResolve = null;
+
+    window.presensiConfirm = function (options) {
+        options = typeof options === 'string' ? { title: options } : (options || {});
+        var tone = options.tone === 'warning' ? 'warning' : 'danger';
+
+        // Browser lama tanpa <dialog>: tetap ditanyakan dengan kotak bawaan.
+        if (!confirmDialog || typeof confirmDialog.showModal !== 'function') {
+            return Promise.resolve(window.confirm([options.title, options.text].filter(Boolean).join('\n\n')));
+        }
+        if (confirmDialog.open) return Promise.resolve(false);
+
+        confirmDialog.dataset.tone = tone;
+        confirmDialog.querySelector('[data-confirm-title]').textContent = options.title || 'Lanjutkan?';
+        confirmDialog.querySelector('[data-confirm-text]').textContent = options.text || '';
+        var ok = confirmDialog.querySelector('[data-confirm-ok]');
+        ok.textContent = options.ok || 'Ya, lanjutkan';
+        ok.className = 'btn ' + (tone === 'danger' ? 'btn--danger' : 'btn--primary');
+        confirmDialog.querySelector('[data-confirm-cancel]').textContent = options.cancel || 'Batal';
+
+        confirmDialog.returnValue = '';
+        confirmDialog.showModal();
+
+        return new Promise(function (resolve) { confirmResolve = resolve; });
+    };
+
+    if (confirmDialog) {
+        // Esc, tombol kembali HP, atau ketuk di luar dialog = Batal (returnValue kosong).
+        confirmDialog.addEventListener('close', function () {
+            var yes = confirmDialog.returnValue === 'ya';
+            confirmDialog.returnValue = '';
+            if (confirmResolve) {
+                var resolve = confirmResolve;
+                confirmResolve = null;
+                resolve(yes);
+            }
+        });
+
+        // Safari belum mengenal closedby="any": tutup bila ditekan & dilepas di luar kotak dialog.
+        if (!('closedBy' in HTMLDialogElement.prototype)) {
+            var outside = function (event) {
+                var box = confirmDialog.getBoundingClientRect();
+                return event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom;
+            };
+            var pressedOutside = false;
+            confirmDialog.addEventListener('pointerdown', function (event) { pressedOutside = outside(event); });
+            confirmDialog.addEventListener('pointerup', function (event) {
+                if (pressedOutside && outside(event)) confirmDialog.close();
+            });
+        }
+    }
+
     document.querySelectorAll('form[data-confirm]').forEach(function (form) {
         form.addEventListener('submit', function (event) {
-            if (!window.confirm(form.dataset.confirm)) event.preventDefault();
+            if (form.dataset.confirmed === '1') {
+                delete form.dataset.confirmed;
+                return;
+            }
+            event.preventDefault();
+            var submitter = event.submitter && event.submitter.form === form ? event.submitter : null;
+
+            window.presensiConfirm({
+                title: form.dataset.confirm,
+                text: form.dataset.confirmText,
+                ok: form.dataset.confirmOk,
+                tone: form.dataset.confirmTone,
+            }).then(function (yes) {
+                if (!yes) return;
+                form.dataset.confirmed = '1';
+                if (form.requestSubmit) form.requestSubmit(submitter || undefined); else form.submit();
+            });
         });
     });
 

@@ -16,7 +16,8 @@
 </div>
 
 {{-- Tombol "Hapus logo" berada di dalam formulir utama, tetapi mengirim formulir ini. --}}
-<form method="POST" action="{{ route('school.logo.destroy') }}" id="hapus-logo" data-confirm="Hapus logo sekolah? Aplikasi kembali memakai lambang bawaan.">
+<form method="POST" action="{{ route('school.logo.destroy') }}" id="hapus-logo" data-confirm="Hapus logo sekolah?"
+      data-confirm-text="Aplikasi, halaman publik, dan ikon di HP kembali memakai lambang bawaan." data-confirm-ok="Hapus logo">
     @csrf
     @method('DELETE')
 </form>

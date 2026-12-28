@@ -830,6 +830,73 @@ kbd { padding: 0 .3rem; border: 1px solid var(--border-strong); border-radius: 4
 .share-link [data-copy-status]:empty { display: none; }
 .share-link [data-copy-status] { margin-top: .35rem; color: var(--hadir); font-weight: 600; }
 .share-link__note { margin-top: .5rem; overflow-wrap: anywhere; }
+/* ---------- Dialog konfirmasi ---------- */
+
+.confirm {
+    width: min(420px, calc(100% - 2rem));
+    max-width: none;
+    padding: 0;
+    border: 0;
+    border-radius: var(--r-lg);
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: var(--shadow-lg);
+    /* Gulir di dalam dialog tidak ikut menggulir halaman di belakangnya. */
+    overscroll-behavior: contain;
+    opacity: 0;
+    transform: translateY(8px) scale(.98);
+    transition-property: opacity, transform, display, overlay;
+    transition-duration: .18s;
+    transition-timing-function: ease-out;
+    transition-behavior: allow-discrete;
+}
+.confirm[open] { opacity: 1; transform: none; }
+@starting-style {
+    .confirm[open] { opacity: 0; transform: translateY(8px) scale(.98); }
+}
+.confirm::backdrop {
+    overflow: hidden;
+    overscroll-behavior: contain;
+    background: rgb(15 23 42 / 0);
+    transition-property: background-color, display, overlay;
+    transition-duration: .18s;
+    transition-behavior: allow-discrete;
+}
+.confirm[open]::backdrop { background: rgb(15 23 42 / .45); }
+@starting-style {
+    .confirm[open]::backdrop { background: rgb(15 23 42 / 0); }
+}
+
+.confirm__body { display: grid; justify-items: start; gap: .5rem; padding: 1.5rem 1.5rem 1.25rem; }
+.confirm__icon {
+    display: grid; place-items: center; width: 48px; height: 48px; margin-bottom: .25rem;
+    border-radius: 50%; color: var(--alpa); background: var(--alpa-soft);
+}
+.confirm__icon-warning { display: none; }
+.confirm[data-tone="warning"] .confirm__icon { color: var(--terlambat); background: var(--terlambat-soft); }
+.confirm[data-tone="warning"] .confirm__icon-danger { display: none; }
+.confirm[data-tone="warning"] .confirm__icon-warning { display: contents; }
+.confirm__title { margin: 0; font-size: 1.125rem; line-height: 1.35; overflow-wrap: anywhere; }
+.confirm__text { margin: 0; color: var(--muted); line-height: 1.55; overflow-wrap: anywhere; }
+.confirm__text:empty { display: none; }
+.confirm__actions { display: flex; justify-content: flex-end; gap: .5rem; width: 100%; margin-top: 1rem; }
+
+/* HP: muncul dari bawah layar, tombol besar mudah dijangkau ibu jari. */
+@media (max-width: 560px) {
+    .confirm {
+        width: 100%;
+        margin: auto 0 0;
+        border-radius: 20px 20px 0 0;
+        transform: translateY(24px);
+    }
+    @starting-style {
+        .confirm[open] { transform: translateY(24px); }
+    }
+    .confirm__body { padding: 1.5rem 1.25rem calc(1.25rem + env(safe-area-inset-bottom)); }
+    .confirm__actions { flex-direction: column-reverse; }
+    .confirm__actions .btn { width: 100%; min-height: 48px; }
+}
+
 /* ---------- Aplikasi di HP (PWA) ---------- */
 
 .install-card { display: flex; align-items: flex-start; gap: 1rem; }

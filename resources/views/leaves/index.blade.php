@@ -44,9 +44,15 @@
                     @endif
                     @if ($leave->canBeCancelledBy(auth()->user()))
                         <form method="POST" action="{{ route('leaves.destroy', $leave) }}"
-                              data-confirm="{{ $ongoing && $leave->start_date < $today->toDateString()
-                                  ? 'Akhiri '.$leave->type->label().' mulai hari ini? Hari sebelumnya tetap tercatat.'
-                                  : 'Batalkan '.$leave->type->label().' '.$leave->periodLabel().'?' }}">
+                              @if ($ongoing && $leave->start_date < $today->toDateString())
+                                  data-confirm="Akhiri {{ $leave->type->label() }} mulai hari ini?"
+                                  data-confirm-text="Hari-hari sebelumnya tetap tercatat {{ $leave->type->label() }}."
+                                  data-confirm-ok="Akhiri {{ mb_strtolower($leave->type->label()) }}"
+                              @else
+                                  data-confirm="Batalkan pengajuan {{ $leave->type->label() }}?"
+                                  data-confirm-text="{{ $leave->type->label() }} {{ $leave->periodLabel() }} dibatalkan."
+                                  data-confirm-ok="Batalkan pengajuan"
+                              @endif>
                             @csrf
                             @method('DELETE')
                             <button type="submit" class="btn btn--ghost btn--sm text-danger">
