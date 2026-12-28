@@ -244,6 +244,7 @@ jalankan dengan `PHP_BIN=/opt/alt/php83/usr/bin/php bash scripts/perbarui-server
 |---|---|
 | `No application encryption key has been specified` | `APP_KEY` di `.env` kosong (biasanya `.env` tertimpa ulang dari `.env.example`). Jalankan `php artisan key:generate --force`, periksa lagi `APP_ENV=production` dan `APP_DEBUG=false`, lalu `php artisan config:clear && php artisan optimize`. |
 | Halaman galat panjang berisi *Stack Trace* tampil ke pengunjung | `APP_DEBUG` masih `true`. Ubah ke `false`, lalu `php artisan optimize`. |
+| Folder aplikasi berada di dalam `public_html` (mis. `public_html/sd`) | Pastikan file rahasia tidak bisa dibuka dari web: `https://domain-utama/sd/.env` dan `https://domain-utama/sd/storage/logs/laravel.log` harus menampilkan **Forbidden**. Folder `storage` sudah ditutup lewat `storage/.htaccess`. Lebih rapi lagi bila aplikasi dipindah ke luar `public_html` seperti langkah 3–4. |
 | `Access denied for user` saat migrate | `DB_HOST=localhost` (bukan `127.0.0.1`), kata sandi benar & diberi petik tunggal bila ada simbol; lihat langkah 3. |
 | **500 Server Error** | Baca galatnya: `tail -n 40 ~/presensi-app/storage/logs/laravel.log`. Paling sering isian database di `.env` salah. |
 | Sudah mengubah `.env` tapi tidak berpengaruh | Jalankan `php artisan optimize` lagi (pengaturan ikut tersimpan di cache). |
