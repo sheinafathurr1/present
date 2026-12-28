@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Http\Controllers\PwaController;
 use App\Models\User;
 use App\Support\SchoolSettings;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -104,6 +105,46 @@ class PwaTest extends TestCase
         $this->assertSame([], Storage::disk('local')->files('pwa'));
         $this->assertStringContainsString('v=bawaan', $this->get('/manifest.webmanifest')->json('icons.0.src'));
         $this->assertNull(app(SchoolSettings::class)->logoUrl());
+    }
+
+    public function test_round_logo_is_trimmed_and_enlarged(): void
+    {
+        // Logo bulat biru berdiameter 240 di kanvas transparan 300×300 (pinggiran kosong 30).
+        $logo = imagecreatetruecolor(300, 300);
+        imagealphablending($logo, false);
+        imagesavealpha($logo, true);
+        imagefill($logo, 0, 0, imagecolorallocatealpha($logo, 0, 0, 0, 127));
+        imagefilledellipse($logo, 150, 150, 240, 240, imagecolorallocate($logo, 12, 20, 140));
+        $file = tempnam(sys_get_temp_dir(), 'logo').'.png';
+        imagepng($logo, $file);
+
+        $this->actingAs(User::factory()->admin()->create())->put('/profil-sekolah', [
+            'school_name' => 'SD Indriyasana',
+            'public_board' => '1',
+            'public_board_times' => '1',
+            'logo' => new UploadedFile($file, 'logo.png', 'image/png', null, true),
+        ])->assertSessionHasNoErrors();
+
+        $pixel = function (string $purpose, int $size, int $x, int $y): array {
+            $response = $this->get(PwaController::iconUrl(app(SchoolSettings::class), $purpose, $size))->assertOk();
+            $image = imagecreatefrompng($response->getFile()->getPathname());
+            $rgb = imagecolorat($image, $x, $y);
+
+            return ['blue' => $rgb & 0xFF, 'white' => ($rgb & 0xFFFFFF) === 0xFFFFFF, 'transparent' => (($rgb >> 24) & 0x7F) === 127];
+        };
+
+        // Android (maskable): logo bulat mengisi ±78% ikon, tepinya tetap dalam zona aman, latar putih.
+        $this->assertSame(140, $pixel('maskable', 512, 256, 256)['blue']);
+        $this->assertSame(140, $pixel('maskable', 512, 445, 256)['blue'], 'Logo bulat diperbesar setelah pinggiran kosong dipotong');
+        $this->assertTrue($pixel('maskable', 512, 470, 256)['white']);
+        $this->assertTrue($pixel('maskable', 512, 4, 4)['white']);
+
+        // Ikon umum: sudut transparan agar tetap bulat. iPhone: latar putih penuh.
+        $this->assertTrue($pixel('any', 192, 2, 2)['transparent']);
+        $this->assertSame(140, $pixel('any', 192, 96, 6)['blue']);
+        $this->assertTrue($pixel('apple', 180, 2, 2)['white']);
+
+        @unlink($file);
     }
 
     public function test_install_invitation_on_presence_and_account_pages(): void

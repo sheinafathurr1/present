@@ -23,8 +23,19 @@ class PwaController extends Controller
     /** Ukuran ikon per jenis: any (umum), maskable (Android memotong sendiri), apple (iPhone). */
     public const ICONS = ['any' => [192, 512], 'maskable' => [512], 'apple' => [180]];
 
-    /** Bagian ikon yang diisi logo (sisanya latar putih); maskable butuh zona aman lebih besar. */
-    private const LOGO_SCALE = ['any' => 0.86, 'maskable' => 0.58, 'apple' => 0.8];
+    /**
+     * Bagian ikon yang diisi logo, untuk logo bulat dan logo kotak. Android (maskable) memotong
+     * ikon menjadi bentuk sendiri dan hanya lingkaran 80% di tengah yang pasti terlihat: logo bulat
+     * boleh hampir sebesar itu, logo kotak harus lebih kecil agar sudutnya tidak terpotong.
+     */
+    private const LOGO_SCALE = [
+        'any' => ['round' => 0.96, 'square' => 0.9],
+        'maskable' => ['round' => 0.78, 'square' => 0.56],
+        'apple' => ['round' => 0.86, 'square' => 0.8],
+    ];
+
+    /** Naikkan bila cara menggambar ikon berubah: ikon lama di server & HP otomatis diganti. */
+    private const RENDER_VERSION = 2;
 
     /** Alamat awal aplikasi: yang sudah login ke berandanya, yang belum ke halaman masuk. */
     public function start(): RedirectResponse
@@ -120,9 +131,9 @@ class PwaController extends Controller
         $logo = $settings->logoPath();
 
         if ($logo !== null && extension_loaded('gd')) {
-            $cached = 'pwa/'.pathinfo($logo, PATHINFO_FILENAME)."-{$purpose}-{$size}.png";
+            $cached = 'pwa/'.pathinfo($logo, PATHINFO_FILENAME).'-r'.self::RENDER_VERSION."-{$purpose}-{$size}.png";
             $disk = Storage::disk('local');
-            if (! $disk->exists($cached) && ($png = self::renderLogoIcon($disk->path($logo), $size, self::LOGO_SCALE[$purpose]))) {
+            if (! $disk->exists($cached) && ($png = self::renderLogoIcon($disk->path($logo), $size, $purpose))) {
                 $disk->put($cached, $png);
             }
             if ($disk->exists($cached)) {
@@ -141,7 +152,7 @@ class PwaController extends Controller
         return route('pwa.icon', [
             'purpose' => $purpose,
             'size' => $size,
-            'v' => $logo !== null ? substr(sha1(pathinfo($logo, PATHINFO_FILENAME)), 0, 10) : 'bawaan',
+            'v' => $logo !== null ? substr(sha1(pathinfo($logo, PATHINFO_FILENAME).'|r'.self::RENDER_VERSION), 0, 10) : 'bawaan',
         ], false);
     }
 
@@ -155,34 +166,105 @@ class PwaController extends Controller
         return '/'.$path.($withVersion ? '?v='.filemtime($file) : '');
     }
 
-    private static function renderLogoIcon(string $path, int $size, float $scale): ?string
+    /**
+     * Ikon dari logo: pinggiran kosong dipotong, lalu logo diletakkan di tengah. Ikon umum (any)
+     * berlatar transparan agar logo bulat tetap bulat; maskable & iPhone berlatar putih (wajib penuh).
+     */
+    private static function renderLogoIcon(string $path, int $size, string $purpose): ?string
     {
-        $info = @getimagesize($path);
-        $source = match ($info[2] ?? null) {
-            IMAGETYPE_PNG => @imagecreatefrompng($path),
-            IMAGETYPE_JPEG => @imagecreatefromjpeg($path),
-            IMAGETYPE_WEBP => function_exists('imagecreatefromwebp') ? @imagecreatefromwebp($path) : false,
-            default => false,
-        };
+        $source = self::loadImage($path);
         if (! $source) {
             return null;
         }
 
-        [$width, $height] = [imagesx($source), imagesy($source)];
-        $box = (int) round($size * $scale);
+        [$x, $y, $width, $height, $round] = self::contentBox($source);
+        $box = (int) round($size * self::LOGO_SCALE[$purpose][$round ? 'round' : 'square']);
         $ratio = min($box / $width, $box / $height);
         $newWidth = max(1, (int) round($width * $ratio));
         $newHeight = max(1, (int) round($height * $ratio));
 
         $canvas = imagecreatetruecolor($size, $size);
-        imagefill($canvas, 0, 0, imagecolorallocate($canvas, 255, 255, 255));
+        imagealphablending($canvas, false);
+        imagefill($canvas, 0, 0, $purpose === 'any'
+            ? imagecolorallocatealpha($canvas, 255, 255, 255, 127)
+            : imagecolorallocate($canvas, 255, 255, 255));
+        imagesavealpha($canvas, true);
         imagealphablending($canvas, true);
-        imagecopyresampled($canvas, $source, intdiv($size - $newWidth, 2), intdiv($size - $newHeight, 2), 0, 0, $newWidth, $newHeight, $width, $height);
+        imagecopyresampled($canvas, $source, intdiv($size - $newWidth, 2), intdiv($size - $newHeight, 2), $x, $y, $newWidth, $newHeight, $width, $height);
 
         ob_start();
         $ok = imagepng($canvas, null, 9);
         $png = (string) ob_get_clean();
 
         return $ok && $png !== '' ? $png : null;
+    }
+
+    private static function loadImage(string $path): ?\GdImage
+    {
+        $info = @getimagesize($path);
+        $image = match ($info[2] ?? null) {
+            IMAGETYPE_PNG => @imagecreatefrompng($path),
+            IMAGETYPE_JPEG => @imagecreatefromjpeg($path),
+            IMAGETYPE_WEBP => function_exists('imagecreatefromwebp') ? @imagecreatefromwebp($path) : false,
+            default => false,
+        };
+
+        return $image ?: null;
+    }
+
+    /**
+     * Kotak isi logo tanpa pinggiran transparan/putih, dan apakah logonya bulat (sudut-sudut
+     * kotak isinya kosong). Dihitung pada salinan kecil agar cepat untuk logo berukuran besar.
+     *
+     * @return array{0: int, 1: int, 2: int, 3: int, 4: bool}
+     */
+    private static function contentBox(\GdImage $image): array
+    {
+        [$width, $height] = [imagesx($image), imagesy($image)];
+        $scale = min(1, 256 / max($width, $height));
+        [$thumbWidth, $thumbHeight] = [max(1, (int) round($width * $scale)), max(1, (int) round($height * $scale))];
+
+        $thumb = imagecreatetruecolor($thumbWidth, $thumbHeight);
+        imagealphablending($thumb, false);
+        imagefill($thumb, 0, 0, imagecolorallocatealpha($thumb, 255, 255, 255, 127));
+        imagecopyresampled($thumb, $image, 0, 0, 0, 0, $thumbWidth, $thumbHeight, $width, $height);
+
+        $filled = function (int $px, int $py) use ($thumb): bool {
+            $rgb = imagecolorat($thumb, $px, $py);
+            $transparent = (($rgb >> 24) & 0x7F) > 100;
+            $white = (($rgb >> 16) & 0xFF) > 240 && (($rgb >> 8) & 0xFF) > 240 && ($rgb & 0xFF) > 240;
+
+            return ! $transparent && ! $white;
+        };
+
+        [$minX, $minY, $maxX, $maxY] = [$thumbWidth, $thumbHeight, -1, -1];
+        for ($py = 0; $py < $thumbHeight; $py++) {
+            for ($px = 0; $px < $thumbWidth; $px++) {
+                if ($filled($px, $py)) {
+                    [$minX, $maxX] = [min($minX, $px), max($maxX, $px)];
+                    [$minY, $maxY] = [min($minY, $py), max($maxY, $py)];
+                }
+            }
+        }
+
+        if ($maxX < 0) {
+            return [0, 0, $width, $height, false]; // logo putih/kosong: pakai apa adanya
+        }
+
+        $insetX = max(1, (int) round(($maxX - $minX) * 0.04));
+        $insetY = max(1, (int) round(($maxY - $minY) * 0.04));
+        $round = ! $filled($minX + $insetX, $minY + $insetY) && ! $filled($maxX - $insetX, $minY + $insetY)
+            && ! $filled($minX + $insetX, $maxY - $insetY) && ! $filled($maxX - $insetX, $maxY - $insetY);
+
+        $x = max(0, (int) floor($minX / $scale));
+        $y = max(0, (int) floor($minY / $scale));
+
+        return [
+            $x,
+            $y,
+            min($width, (int) ceil(($maxX + 1) / $scale)) - $x,
+            min($height, (int) ceil(($maxY + 1) / $scale)) - $y,
+            $round,
+        ];
     }
 }

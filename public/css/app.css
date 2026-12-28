@@ -833,7 +833,7 @@ kbd { padding: 0 .3rem; border: 1px solid var(--border-strong); border-radius: 4
 /* ---------- Aplikasi di HP (PWA) ---------- */
 
 .install-card { display: flex; align-items: flex-start; gap: 1rem; }
-.install-card__icon { flex-shrink: 0; width: 48px; height: 48px; border-radius: 12px; box-shadow: var(--shadow-sm); }
+.install-card__icon { flex-shrink: 0; width: 48px; height: 48px; filter: drop-shadow(0 1px 2px rgb(15 23 42 / .16)); }
 .install-card__body { min-width: 0; }
 .install-card__title { margin: 0 0 .25rem; font-size: 1rem; }
 .install-card__body .hint { margin-bottom: .35rem; }
